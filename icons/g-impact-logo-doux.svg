@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400" role="img" aria-label="Logo Ğ-impact : des bulles orange reliées en réseau">
+<defs>
+<linearGradient id="orange" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB27F"/><stop offset="1" stop-color="#FF7420"/></linearGradient>
+<linearGradient id="reflet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".62"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<radialGradient id="creux" cx=".5" cy=".62" r=".7"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#FFD7BC"/></radialGradient>
+<filter id="ombre" x="-40%" y="-40%" width="180%" height="200%"><feDropShadow dx="0" dy="9" stdDeviation="7" flood-color="#B4531F" flood-opacity=".38"/></filter>
+</defs>
+<g stroke="#FFD2B5" stroke-width="9" stroke-linecap="round"><line x1="200" y1="60" x2="270" y2="130"/><line x1="200" y1="60" x2="130" y2="130"/><line x1="130" y1="130" x2="200" y2="200"/><line x1="130" y1="130" x2="60" y2="200"/><line x1="60" y1="200" x2="130" y2="270"/><line x1="270" y1="130" x2="340" y2="200"/><line x1="270" y1="130" x2="200" y2="200"/><line x1="200" y1="200" x2="270" y2="270"/><line x1="200" y1="200" x2="130" y2="270"/><line x1="130" y1="270" x2="200" y2="340"/><line x1="340" y1="200" x2="270" y2="270"/><line x1="270" y1="270" x2="200" y2="340"/></g>
+<g filter="url(#ombre)"><polygon points="226.8,71.1 211.1,86.8 188.9,86.8 173.2,71.1 173.2,48.9 188.9,33.2 211.1,33.2 226.8,48.9" fill="url(#orange)" stroke="url(#orange)" stroke-width="24" stroke-linejoin="round"/></g>
+<ellipse cx="200" cy="38" rx="27" ry="15" fill="url(#reflet)"/>
+<circle cx="200" cy="60" r="15" fill="url(#creux)"/><circle cx="200" cy="60" r="15" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="2" transform="translate(0,1.5)" clip-path="none"/>
+<g filter="url(#ombre)"><polygon points="156.8,141.1 141.1,156.8 118.9,156.8 103.2,141.1 103.2,118.9 118.9,103.2 141.1,103.2 156.8,118.9" fill="url(#orange)" stroke="url(#orange)" stroke-width="24" stroke-linejoin="round"/></g>
+<ellipse cx="130" cy="108" rx="27" ry="15" fill="url(#reflet)"/>
+<circle cx="130" cy="130" r="15" fill="url(#creux)"/><circle cx="130" cy="130" r="15" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="2" transform="translate(0,1.5)" clip-path="none"/>
+<g filter="url(#ombre)"><polygon points="86.8,211.1 71.1,226.8 48.9,226.8 33.2,211.1 33.2,188.9 48.9,173.2 71.1,173.2 86.8,188.9" fill="url(#orange)" stroke="url(#orange)" stroke-width="24" stroke-linejoin="round"/></g>
+<ellipse cx="60" cy="178" rx="27" ry="15" fill="url(#reflet)"/>
+<circle cx="60" cy="200" r="15" fill="url(#creux)"/><circle cx="60" cy="200" r="15" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="2" transform="translate(0,1.5)" clip-path="none"/>
+<g filter="url(#ombre)"><polygon points="296.8,141.1 281.1,156.8 258.9,156.8 243.2,141.1 243.2,118.9 258.9,103.2 281.1,103.2 296.8,118.9" fill="url(#orange)" stroke="url(#orange)" stroke-width="24" stroke-linejoin="round"/></g>
+<ellipse cx="270" cy="108" rx="27" ry="15" fill="url(#reflet)"/>
+<circle cx="270" cy="130" r="15" fill="url(#creux)"/><circle cx="270" cy="130" r="15" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="2" transform="translate(0,1.5)" clip-path="none"/>
+<g filter="url(#ombre)"><polygon points="226.8,211.1 211.1,226.8 188.9,226.8 173.2,211.1 173.2,188.9 188.9,173.2 211.1,173.2 226.8,188.9" fill="url(#orange)" stroke="url(#orange)" stroke-width="24" stroke-linejoin="round"/></g>
+<ellipse cx="200" cy="178" rx="27" ry="15" fill="url(#reflet)"/>
+<circle cx="200" cy="200" r="15" fill="url(#creux)"/><circle cx="200" cy="200" r="15" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="2" transform="translate(0,1.5)" clip-path="none"/>
+<g filter="url(#ombre)"><polygon points="156.8,281.1 141.1,296.8 118.9,296.8 103.2,281.1 103.2,258.9 118.9,243.2 141.1,243.2 156.8,258.9" fill="url(#orange)" stroke="url(#orange)" stroke-width="24" stroke-linejoin="round"/></g>
+<ellipse cx="130" cy="248" rx="27" ry="15" fill="url(#reflet)"/>
+<circle cx="130" cy="270" r="15" fill="url(#creux)"/><circle cx="130" cy="270" r="15" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="2" transform="translate(0,1.5)" clip-path="none"/>
+<g filter="url(#ombre)"><polygon points="366.8,211.1 351.1,226.8 328.9,226.8 313.2,211.1 313.2,188.9 328.9,173.2 351.1,173.2 366.8,188.9" fill="url(#orange)" stroke="url(#orange)" stroke-width="24" stroke-linejoin="round"/></g>
+<ellipse cx="340" cy="178" rx="27" ry="15" fill="url(#reflet)"/>
+<circle cx="340" cy="200" r="15" fill="url(#creux)"/><circle cx="340" cy="200" r="15" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="2" transform="translate(0,1.5)" clip-path="none"/>
+<g filter="url(#ombre)"><polygon points="296.8,281.1 281.1,296.8 258.9,296.8 243.2,281.1 243.2,258.9 258.9,243.2 281.1,243.2 296.8,258.9" fill="url(#orange)" stroke="url(#orange)" stroke-width="24" stroke-linejoin="round"/></g>
+<ellipse cx="270" cy="248" rx="27" ry="15" fill="url(#reflet)"/>
+<circle cx="270" cy="270" r="15" fill="url(#creux)"/><circle cx="270" cy="270" r="15" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="2" transform="translate(0,1.5)" clip-path="none"/>
+<g filter="url(#ombre)"><polygon points="226.8,351.1 211.1,366.8 188.9,366.8 173.2,351.1 173.2,328.9 188.9,313.2 211.1,313.2 226.8,328.9" fill="url(#orange)" stroke="url(#orange)" stroke-width="24" stroke-linejoin="round"/></g>
+<ellipse cx="200" cy="318" rx="27" ry="15" fill="url(#reflet)"/>
+<circle cx="200" cy="340" r="15" fill="url(#creux)"/><circle cx="200" cy="340" r="15" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="2" transform="translate(0,1.5)" clip-path="none"/>
+</svg>

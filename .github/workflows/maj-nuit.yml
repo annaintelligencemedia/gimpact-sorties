@@ -1,0 +1,43 @@
+# Chaque nuit : récupère les sorties des offices de tourisme et republie l'app sur GitHub Pages (gratuit).
+# Les sorties des particuliers n'ont pas besoin de ça : l'app les lit en direct sur g-impact.autonomus.fr.
+name: Mise à jour de nuit
+
+on:
+  schedule:
+    - cron: "30 2 * * *"   # 02 h 30 UTC = 3 h 30 ou 4 h 30 à Paris
+  workflow_dispatch:        # bouton « Run workflow » pour lancer à la main
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Récupérer les sorties des offices
+        run: PYTHONUTF8=1 python scripts/offices.py
+      - name: Préparer le site
+        run: |
+          mkdir _site
+          cp -r index.html app.js style.css sw.js manifest.webmanifest icons lib data _site/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

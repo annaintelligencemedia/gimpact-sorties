@@ -1,0 +1,353 @@
+{
+ "meta": {
+  "exemple": false,
+  "maj": "2026-12-08"
+ },
+ "lieux": [
+  {
+   "id": "l-2",
+   "nom": "Jardins partagés",
+   "type": "association",
+   "texte": "Jardin collectif, ouvert à tous.",
+   "commune": "Rochechouart",
+   "lat": 45.8312,
+   "lng": 0.847,
+   "h": [
+    [
+     2,
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "09:00",
+    "19:00"
+   ],
+   "ex": true
+  },
+  {
+   "id": "l-3",
+   "nom": "Petite recyclerie",
+   "type": "recyclerie",
+   "texte": "Dépôt et vente d'objets de seconde main.",
+   "commune": "Rochechouart",
+   "lat": 45.8285,
+   "lng": 0.852,
+   "h": [
+    [
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "09:00",
+    "18:00"
+   ],
+   "ex": true
+  },
+  {
+   "id": "l-4",
+   "nom": "La Fabrique",
+   "type": "tierslieu",
+   "texte": "Espace de coworking, atelier et café associatif.",
+   "commune": "Rochechouart",
+   "lat": 45.827,
+   "lng": 0.84,
+   "h": [
+    [
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "09:00",
+    "18:00"
+   ],
+   "ex": true
+  },
+  {
+   "id": "l-5",
+   "nom": "Épicerie solidaire",
+   "type": "caritatif",
+   "texte": "Aide alimentaire et ateliers cuisine.",
+   "commune": "Rochechouart",
+   "lat": 45.826,
+   "lng": 0.85,
+   "h": [
+    [
+     3,
+     5
+    ],
+    "14:00",
+    "17:00"
+   ],
+   "ex": true
+  },
+  {
+   "id": "l-6",
+   "nom": "Atelier solidaire",
+   "type": "association",
+   "texte": "Réparation et entraide, ouvert à tous.",
+   "commune": "Rochechouart",
+   "lat": 45.8275,
+   "lng": 0.849,
+   "h": [
+    [
+     2,
+     4,
+     6
+    ],
+    "10:00",
+    "17:00"
+   ],
+   "ex": true
+  },
+  {
+   "id": "l-7",
+   "nom": "Galerie d'art",
+   "type": "artistique",
+   "texte": "Expositions d'artistes du territoire.",
+   "commune": "Rochechouart",
+   "lat": 45.8295,
+   "lng": 0.8435,
+   "h": [
+    [
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "14:00",
+    "18:00"
+   ],
+   "ex": true
+  },
+  {
+   "id": "l-8",
+   "nom": "Recyclerie du pays",
+   "type": "recyclerie",
+   "texte": "Réemploi et vente solidaire.",
+   "commune": "Saint-Junien",
+   "lat": 45.889,
+   "lng": 0.9,
+   "h": [
+    [
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "09:00",
+    "18:00"
+   ],
+   "ex": true
+  },
+  {
+   "id": "l-9",
+   "nom": "Ressourcerie",
+   "type": "recyclerie",
+   "texte": "Collecte et revente d'objets.",
+   "commune": "Vayres",
+   "lat": 45.78,
+   "lng": 0.99,
+   "h": [
+    [
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "09:00",
+    "17:00"
+   ],
+   "ex": true
+  },
+  {
+   "id": "l-10",
+   "nom": "Atelier commun",
+   "type": "tierslieu",
+   "texte": "Lieu partagé pour projets et rencontres.",
+   "commune": "Saint-Junien",
+   "lat": 45.894,
+   "lng": 0.882,
+   "h": [
+    [
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "09:00",
+    "18:00"
+   ],
+   "ex": true
+  },
+  {
+   "id": "l-11",
+   "nom": "Atelier d'artistes",
+   "type": "artistique",
+   "texte": "Ateliers ouverts le samedi.",
+   "commune": "Saint-Junien",
+   "lat": 45.89,
+   "lng": 0.89,
+   "h": [
+    [
+     6
+    ],
+    "10:00",
+    "17:00"
+   ],
+   "ex": true
+  },
+  {
+   "id": "l-12",
+   "nom": "Chapelle du village",
+   "type": "monument",
+   "texte": "Petite chapelle romane, visite libre.",
+   "commune": "Vayres",
+   "lat": 45.777,
+   "lng": 0.988,
+   "h": null,
+   "ex": true
+  },
+  {
+   "id": "l-13",
+   "nom": "Château et musée d'art contemporain",
+   "type": "monument",
+   "texte": "Le château de Rochechouart abrite le musée d'art contemporain de la Haute-Vienne depuis 1985.",
+   "commune": "Rochechouart",
+   "lat": 45.82131,
+   "lng": 0.819326,
+   "h": null,
+   "source": "OpenStreetMap"
+  },
+  {
+   "id": "l-14",
+   "nom": "Église Saint-Sauveur et son clocher tors",
+   "type": "monument",
+   "texte": "Église d'origine médiévale, connue pour son clocher tors.",
+   "commune": "Rochechouart",
+   "lat": 45.82338,
+   "lng": 0.820882,
+   "h": null,
+   "source": "OpenStreetMap"
+  },
+  {
+   "id": "l-15",
+   "nom": "Point de vue sur le château",
+   "type": "nature",
+   "texte": "Vue sur le château de Rochechouart.",
+   "commune": "Rochechouart",
+   "lat": 45.82038,
+   "lng": 0.820697,
+   "h": null,
+   "source": "OpenStreetMap"
+  },
+  {
+   "id": "l-16",
+   "nom": "Chêne de Bramefan",
+   "type": "nature",
+   "texte": "Chêne remarquable de 4,60 m de circonférence, au bout d'un sentier au départ de Rochechouart.",
+   "commune": "Rochechouart",
+   "lat": 45.81459,
+   "lng": 0.87474,
+   "h": null,
+   "source": "OpenStreetMap"
+  },
+  {
+   "id": "l-17",
+   "nom": "Peyrassoulat",
+   "type": "nature",
+   "texte": "Site connu pour ses arbres remarquables, dont des platanes.",
+   "commune": "Chéronnac",
+   "lat": 45.73939,
+   "lng": 0.761972,
+   "h": null,
+   "source": "OpenStreetMap"
+  },
+  {
+   "id": "l-18",
+   "nom": "Dolmen et menhir de Chez Moutaud",
+   "type": "nature",
+   "texte": "Site mégalithique : un dolmen et un menhir côte à côte.",
+   "commune": "Saint-Auvent",
+   "lat": 45.82655,
+   "lng": 0.964484,
+   "h": null,
+   "source": "OpenStreetMap"
+  },
+  {
+   "id": "l-19",
+   "nom": "Dolmen de la Tamanie",
+   "type": "nature",
+   "texte": "Dolmen, site mégalithique.",
+   "commune": "Oradour-sur-Vayres",
+   "lat": 45.7194,
+   "lng": 0.884856,
+   "h": null,
+   "source": "OpenStreetMap"
+  },
+  {
+   "id": "l-20",
+   "nom": "Dolmen de Rouffignac",
+   "type": "nature",
+   "texte": "Dolmen, site mégalithique.",
+   "commune": "Javerdat",
+   "lat": 45.97631,
+   "lng": 0.961606,
+   "h": null,
+   "source": "OpenStreetMap"
+  },
+  {
+   "id": "l-21",
+   "nom": "Dolmen de Tauzat",
+   "type": "nature",
+   "texte": "Dolmen, site mégalithique.",
+   "commune": "Massignac",
+   "lat": 45.77586,
+   "lng": 0.623936,
+   "h": null,
+   "source": "OpenStreetMap"
+  },
+  {
+   "id": "l-22",
+   "nom": "Menhir du Pic",
+   "type": "nature",
+   "texte": "Menhir, site mégalithique.",
+   "commune": "Javerdat",
+   "lat": 45.96188,
+   "lng": 1.000311,
+   "h": null,
+   "source": "OpenStreetMap"
+  },
+  {
+   "id": "l-23",
+   "nom": "Menhir du Gâtineau",
+   "type": "nature",
+   "texte": "Menhir, site mégalithique.",
+   "commune": "Gorre",
+   "lat": 45.74072,
+   "lng": 1.03299,
+   "h": null,
+   "source": "OpenStreetMap"
+  },
+  {
+   "id": "l-24",
+   "nom": "Point de vue du Cussou",
+   "type": "nature",
+   "texte": "Point de vue sur la route de Brigueuil.",
+   "commune": "Saint-Junien",
+   "lat": 45.8991,
+   "lng": 0.898183,
+   "h": null,
+   "source": "OpenStreetMap"
+  }
+ ]
+}
