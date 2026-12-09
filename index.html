@@ -13,8 +13,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Ğ-impact">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
-<link rel="stylesheet" href="lib/leaflet.css?v=19">
-<link rel="stylesheet" href="style.css?v=19">
+<link rel="stylesheet" href="lib/leaflet.css?v=20">
+<link rel="stylesheet" href="style.css?v=20">
 </head>
 <body>
 <div id="app">
@@ -37,8 +37,8 @@
   <main class="panel" id="panel">
     <p class="exemple" id="exemple" hidden>Les lieux marqués « exemple » sont fictifs.</p>
     <div class="rech" id="rech" hidden><input class="champ" id="q" type="search" placeholder="Rechercher une sortie…" autocomplete="off" aria-label="Rechercher"></div>
-    <h2 class="compteur" id="compteur"></h2>
-    <div id="liste" class="liste"></div>
+    <h2 class="compteur" id="compteur" role="status" aria-live="polite"></h2>
+    <div id="liste" class="liste"><p class="vide">Chargement des sorties…</p></div>
     <div id="cartebox" class="cartebox" hidden><div id="carte" class="carte"></div><div id="legende" class="legende-bas"></div></div>
   </main>
 
@@ -53,7 +53,7 @@
 <dialog id="dlg-commune" class="sheet"></dialog>
 <dialog id="dlg-fiche" class="sheet"></dialog>
 
-<script src="lib/leaflet.js?v=19"></script>
-<script src="app.js?v=19"></script>
+<script src="lib/leaflet.js?v=20"></script>
+<script src="app.js?v=20"></script>
 </body>
 </html>

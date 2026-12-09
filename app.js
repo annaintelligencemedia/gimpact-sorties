@@ -17,11 +17,13 @@ var DISTS = [['pied', '500 m à pied'], [5, '0-5 km'], [10, '6-10 km'], [20, '11
 var etat = {
   commune: { nom: 'Rochechouart', lat: 45.8288, lng: 0.8476 },
   mode: 'sorties', vue: 'liste',
-  f: { sorties: { types: [], dist: 'tout' }, lieux: { types: [], dist: 'pied' } },
+  f: { sorties: { types: [], dist: 'tout', quand: 'tout' }, lieux: { types: [], dist: 5 } },
   favs: []
 };
 var DATA = { sorties: [], lieux: [], communes: [] };
-var carte = null, couche = null, evInstall = null;
+var carte = null, couche = null, evInstall = null, limite = 60;
+var QUAND = [['tout', 'Toutes dates'], ['jour', "Aujourd'hui"], ['weekend', 'Ce week-end'], ['semaine', '7 jours']];
+var URL_LIEUX = 'https://g-impact.autonomus.fr/lieux/#gi-form';
 
 try { var sv = JSON.parse(localStorage.getItem(LS)); if (sv) { Object.assign(etat, sv); } } catch (e) {}
 if (etat.vue === 'rech') etat.vue = 'liste';
@@ -73,6 +75,15 @@ function pastille(m, dist) {
 }
 
 // ---------- résultats ----------
+function bornes(q) {
+  var d = new Date(), today = iso(d), w = d.getDay();
+  function plus(n) { var e = new Date(d); e.setDate(e.getDate() + n); return iso(e); }
+  if (q === 'jour') return [today, today];
+  if (q === 'semaine') return [today, plus(6)];
+  if (w === 0) return [today, today];
+  if (w === 6) return [today, plus(1)];
+  return [plus(6 - w), plus(7 - w)];
+}
 // recherche ciblée : sur les sorties OU sur les lieux selon l'onglet ; tous les mots doivent se retrouver ; la distance ne limite plus
 function motsRecherche() { return norm($('q').value.trim()).split(/\s+/).filter(Boolean); }
 function texteRecherche(mode, it) {
@@ -87,6 +98,7 @@ function resultats() {
     if (mode === 'sorties' && x.it.fin < today) return false;
     var t = mode === 'sorties' ? x.it.genre : x.it.type;
     if (f.types.length && f.types.indexOf(t) < 0) return false;
+    if (mode === 'sorties' && !mots.length && f.quand && f.quand !== 'tout') { var b = bornes(f.quand); if (x.it.debut > b[1] || x.it.fin < b[0]) return false; }
     if (mots.length) { var tx = texteRecherche(mode, x.it); return mots.every(function (w) { return tx.indexOf(w) >= 0; }); }
     return dansRayon(x.m, f.dist);
   });
@@ -146,8 +158,15 @@ function regle() {
 function controles() {
   var box = $('controls'), f = etat.f[etat.mode];
   box.replaceChildren();
-  var chips = el('div', { class: 'chips defile' });
+  var chips = el('div', { class: 'chips' });
   TYPES[etat.mode].forEach(function (t) { chips.append(pastilleType(t, f, function () { toggleType(t[0]); })); });
+  if (etat.mode === 'sorties') {
+    var q = el('div', { class: 'chips quand', role: 'group', 'aria-label': 'Quand' });
+    QUAND.forEach(function (x) {
+      q.append(el('button', { class: 'chip mini', 'aria-pressed': String((f.quand || 'tout') === x[0]), onclick: function () { f.quand = x[0]; rafraichir(); } }, [x[1]]));
+    });
+    box.append(q);
+  }
   box.append(chips, regle());
 }
 
@@ -163,7 +182,7 @@ function ouvrirMenu() {
     aller('La carte', 'map-2', function () { etat.vue = 'carte'; rafraichir(); }),
     aller('Mes sorties gardées', 'heart', function () { etat.vue = 'mes'; rafraichir(); }),
     aller('Changer de commune', 'home-search', ouvrirCommune),
-    lien('Proposer une sortie', 'circle-plus', 'https://g-impact.autonomus.fr/'),
+    lien('Proposer un lieu ou une association', 'circle-plus', URL_LIEUX),
     lien('Le site Ğ-impact', 'world', 'https://g-impact.autonomus.fr/')
   ]);
   if (evInstall) liste.append(aller("Installer l'app", 'download', function () { $('btn-install').click(); }));
@@ -204,6 +223,7 @@ function dessinerListe() {
   if (etat.vue === 'mes') {
     res = favorites();
     $('compteur').textContent = pluriel(res.length, 'sortie gardée', 'sorties gardées');
+    if (res.length) box.append(el('button', { class: 'btn sec plus', onclick: function () { telechargerIcs(res.map(function (x) { return x.it; })); } }, [ico('calendar-plus'), ' Tout ajouter à mon agenda (' + res.length + ')']));
     res.forEach(function (x, i) { box.append(ligneSortie(x, i === 0)); });
     if (!res.length) box.append(el('p', { class: 'vide', text: 'Touchez le cœur dans une sortie pour la retrouver ici.' }));
     return res;
@@ -211,18 +231,30 @@ function dessinerListe() {
   res = resultats();
   var rech = motsRecherche().length, nom = mode === 'sorties' ? ['sortie', 'sorties'] : ['lieu', 'lieux'];
   $('compteur').textContent = pluriel(res.length, nom[0], nom[1]) + (rech ? (mode === 'sorties' ? ' trouvée' : ' trouvé') + (res.length > 1 ? 's' : '') + ' (toute la région)' : ' ' + phraseDist(etat.f[mode]));
-  if (rech && res.length > 100) res = res.slice(0, 100);
-  res.forEach(function (x, i) { box.append(mode === 'sorties' ? ligneSortie(x, i === 0 && !rech) : ligneLieu(x)); });
-  if (!res.length) box.append(el('p', { class: 'vide', text: rech ? 'Aucun résultat. Essayez un autre mot ou une autre orthographe.' : 'Rien à cette distance. Essayez une distance plus grande ou retirez un filtre.' }));
+  res.slice(0, limite).forEach(function (x, i) { box.append(mode === 'sorties' ? ligneSortie(x, i === 0 && !rech) : ligneLieu(x)); });
+  if (res.length > limite) box.append(el('button', { class: 'btn sec plus', text: 'Voir plus (' + (res.length - limite) + ' restants)', onclick: function () { limite += 60; rafraichir(true); } }));
+  if (!res.length) {
+    box.append(el('p', { class: 'vide', text: rech ? 'Aucun résultat. Essayez un autre mot ou une autre orthographe.' : 'Rien ici avec ces réglages.' }));
+    var fl = etat.f[mode];
+    if (!rech && fl.dist !== 'tout') box.append(el('button', { class: 'btn sec plus', text: 'Élargir à 30 km', onclick: function () { fl.dist = 'tout'; rafraichir(); } }));
+    if (!rech && fl.types.length) box.append(el('button', { class: 'btn sec plus', text: 'Retirer les filtres de type', onclick: function () { fl.types = []; rafraichir(); } }));
+  }
+  if (mode === 'lieux') box.append(el('a', { class: 'ajout', href: URL_LIEUX, target: '_blank', rel: 'noopener' }, [ico('circle-plus'), 'Une association ou un lieu manque ? Proposez-le (relu avant publication)']));
   return res;
 }
 
 // ---------- carte ----------
+function popCommune(c) {
+  if (c.pop != null) return c.pop;
+  var t = DATA.communes.filter(function (x) { return x[0] === c.nom && (!c.dep || x[3] === c.dep); })[0];
+  return t && t[4] ? t[4] : 0;
+}
 function dessinerCarte(res) {
   var c = etat.commune, mode = etat.mode, kind = mode === 'sorties' ? 'sortie' : 'lieu';
   if (!window.L) { $('carte').textContent = 'Carte indisponible hors connexion.'; return; }
   if (!carte) {
-    carte = L.map($('carte'));
+    carte = L.map($('carte'), { dragging: !L.Browser.mobile });
+    $('carte').setAttribute('aria-label', 'Carte des résultats');
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap' }).addTo(carte);
     couche = L.layerGroup().addTo(carte);
     var PleinEcran = L.Control.extend({
@@ -234,6 +266,7 @@ function dessinerCarte(res) {
           var on = $('cartebox').classList.toggle('plein');
           b.replaceChildren(ico(on ? 'arrows-minimize' : 'arrows-maximize'));
           b.setAttribute('aria-label', on ? 'Quitter le plein écran' : 'Carte en plein écran');
+          if (L.Browser.mobile) { if (on) carte.dragging.enable(); else carte.dragging.disable(); }
           setTimeout(function () { carte.invalidateSize(); }, 50);
         });
         return b;
@@ -242,9 +275,11 @@ function dessinerCarte(res) {
     new PleinEcran().addTo(carte);
   }
   couche.clearLayers();
-  $('legende').replaceChildren.apply($('legende'), TYPES[mode].map(function (t) {
+  var lg = TYPES[mode].map(function (t) {
     return el('span', { class: 'leg' }, [el('span', { class: 'pt', style: 'background:' + t[3] }), t[1]]);
-  }));
+  });
+  if (L.Browser.mobile) lg.push(el('span', { class: 'small astuce', text: 'Deux doigts pour déplacer la carte, un doigt pour faire défiler la page.' }));
+  $('legende').replaceChildren.apply($('legende'), lg);
   var pts = [[c.lat, c.lng]];
   L.circleMarker([c.lat, c.lng], { radius: 8, color: '#FF7420', weight: 3, fillColor: '#FFFFFF', fillOpacity: 1 })
     .bindPopup('Vous êtes ici : ' + c.nom).addTo(couche);
@@ -268,13 +303,30 @@ function dessinerCarte(res) {
   setTimeout(function () {
     carte.invalidateSize();
     // centré sur la commune, zoom selon la distance ; en recherche, on cadre les résultats
-    var d = etat.f[mode].dist, zoom = d === 'pied' ? 15 : d === 5 ? 12 : d === 10 ? 11 : 10;
+    var d = etat.f[mode].dist, zoom = d === 'pied' ? 15 : d === 5 ? 12 : d === 10 ? 11 : 10, pop = popCommune(c);
+    zoom = Math.max(9, zoom - (pop >= 80000 ? 2 : pop >= 20000 ? 1 : 0));  // grande ville : plan plus large
     if (motsRecherche().length && pts.length > 1) carte.fitBounds(pts, { padding: [30, 30], maxZoom: 14 });
     else carte.setView([c.lat, c.lng], zoom);
   }, 0);
 }
 
 // ---------- fiche ----------
+var CRLF = String.fromCharCode(13, 10);
+function evenementIcs(it) {
+  function jour(s) { return s.replace(/-/g, ''); }
+  var fin = jourDe(it.fin > it.debut ? it.fin : it.debut); fin.setDate(fin.getDate() + 1);
+  var BS = String.fromCharCode(92);
+  function esc(t) { return String(t || '').split(BS).join(BS + BS).split(',').join(BS + ',').split(';').join(BS + ';').split(String.fromCharCode(10)).join(BS + 'n'); }
+  return ['BEGIN:VEVENT', 'UID:' + it.id + '@g-impact.autonomus.fr',
+    'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z', 'DTSTART;VALUE=DATE:' + jour(it.debut), 'DTEND;VALUE=DATE:' + jour(iso(fin)),
+    'SUMMARY:' + esc(it.titre), 'LOCATION:' + esc((it.lieu ? it.lieu + ', ' : '') + it.commune),
+    'DESCRIPTION:' + esc((it.heure ? 'Heure : ' + it.heure + '. ' : '') + (it.lien || '')), 'END:VEVENT'].join(CRLF);
+}
+function telechargerIcs(liste) {
+  var txt = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//G-impact Sorties//FR'].concat([].concat(liste).map(evenementIcs), ['END:VCALENDAR']).join(CRLF);
+  var a = el('a', { href: URL.createObjectURL(new Blob([txt], { type: 'text/calendar' })), download: 'sorties-g-impact.ics' });
+  document.body.append(a); a.click(); a.remove();
+}
 function ligneFiche(icone, txt) { return el('div', { class: 'ligne' }, [ico(icone), el('span', { text: txt })]); }
 function ouvrirFiche(kind, id) {
   var d = $('dlg-fiche'), it, m;
@@ -298,7 +350,11 @@ function ouvrirFiche(kind, id) {
       it.source ? el('p', { class: 'small', text: it.source.indexOf('DATAtourisme') === 0 ? 'Source : ' + it.source.replace('DATAtourisme · ', '') + ', via DATAtourisme (Licence Ouverte 2.0)' : 'Source : ' + it.source }) : null,
       it.lien ? el('a', { class: 'lien', text: 'En savoir plus', href: it.lien, target: '_blank', rel: 'noopener', style: 'margin:0 0 4px;color:var(--orange)' }) : null,
       el('a', { class: 'btn', text: 'Itinéraire', target: '_blank', rel: 'noopener',
-        href: 'https://www.google.com/maps/dir/?api=1&destination=' + it.lat + ',' + it.lng })
+        href: 'https://www.google.com/maps/dir/?api=1&destination=' + it.lat + ',' + it.lng }),
+      el('div', { class: 'actions' }, [
+        el('button', { class: 'btn sec', onclick: function () { telechargerIcs(it); } }, [ico('calendar-plus'), ' Mon agenda']),
+        navigator.share ? el('button', { class: 'btn sec', onclick: function () { navigator.share({ title: it.titre, text: it.titre + ' · ' + it.commune, url: it.lien || location.href.split('?')[0] }).catch(function () {}); } }, [ico('share'), ' Partager']) : null
+      ])
     );
   } else {
     it = DATA.lieux.filter(function (l) { return l.id === id; })[0]; m = mesure(it);
@@ -310,7 +366,9 @@ function ouvrirFiche(kind, id) {
       ligneFiche('map-pin', it.commune),
       ligneFiche('walk', m.marche <= 500 ? m.marche + ' m à pied' : 'À ' + Math.round(m.voiture) + ' km en voiture'),
       st ? ligneFiche('clock', st.txt) : null,
-      el('p', { text: it.texte, style: 'color:var(--texte2)' }),
+      it.texte ? el('p', { text: it.texte, style: 'color:var(--texte2)' }) : null,
+      it.lien ? el('a', { class: 'lien', text: 'Site web', href: it.lien, target: '_blank', rel: 'noopener', style: 'margin:0 0 4px;color:var(--orange)' }) : null,
+      it.src === 'osm' ? el('p', { class: 'small', text: 'Source : © contributeurs OpenStreetMap (ODbL)' }) : null,
       el('a', { class: 'btn', text: 'Itinéraire', target: '_blank', rel: 'noopener',
         href: 'https://www.google.com/maps/dir/?api=1&destination=' + it.lat + ',' + it.lng })
     );
@@ -326,7 +384,7 @@ function nomCommune(c) { return c.nom + (c.dep ? ' (' + c.dep + ')' : ''); }
 function ouvrirCommune() {
   var d = $('dlg-commune'), sug = el('div', { class: 'suggestions', hidden: '' }), msg = el('p', { class: 'small' });
   var champ = el('input', { class: 'champ', type: 'text', placeholder: 'Bordeaux, Poitiers, Rochechouart…', autocomplete: 'off', 'aria-label': 'Nom de la commune' });
-  function prendre(c) { choisirCommune({ nom: c[0], lat: c[1], lng: c[2], dep: c[3] }); }
+  function prendre(c) { choisirCommune({ nom: c[0], lat: c[1], lng: c[2], dep: c[3], pop: c[4] || 0 }); }
   champ.addEventListener('input', function () {
     var q = norm(champ.value.trim());
     sug.replaceChildren();
@@ -361,7 +419,8 @@ function ouvrirCommune() {
 }
 
 // ---------- affichage général ----------
-function rafraichir() {
+function rafraichir(keep) {
+  if (keep !== true) limite = 60;
   sauver();
   document.body.dataset.vue = etat.vue;
   $('commune-nom').textContent = nomCommune(etat.commune);
@@ -375,7 +434,7 @@ function rafraichir() {
   var res = dessinerListe();
   $('exemple').hidden = !res.some(function (x) { return x.it.ex; });
   $('rech').hidden = etat.vue === 'mes';
-  $('liste').hidden = etat.vue === 'carte';
+  $('liste').hidden = false;
   $('cartebox').hidden = etat.vue !== 'carte';
   if (etat.vue !== 'carte') $('cartebox').classList.remove('plein');
   if (etat.vue === 'carte') dessinerCarte(res);
@@ -386,7 +445,7 @@ function appliquerLien() {
   var p = new URLSearchParams(location.search), c = p.get('c'), d = p.get('d'), o = p.get('o');
   if (c) {
     var n = norm(c), dp = p.get('dep'), t = DATA.communes.filter(function (x) { return norm(x[0]) === n && (!dp || x[3] === dp); })[0];
-    if (t) { etat.commune = { nom: t[0], lat: t[1], lng: t[2], dep: t[3] }; etat.mode = 'sorties'; etat.vue = 'liste'; }
+    if (t) { etat.commune = { nom: t[0], lat: t[1], lng: t[2], dep: t[3], pop: t[4] || 0 }; etat.mode = 'sorties'; etat.vue = 'liste'; }
   }
   if (d !== null) {
     var ok = DISTS.filter(function (x) { return String(x[0]) === d; })[0];
@@ -442,6 +501,6 @@ Promise.all([chargerSorties(), chargerOffices(), json('data/lieux.json'), json('
     rafraichir();
 }).catch(function () {
   $('commune-nom').textContent = nomCommune(etat.commune);
-  $('liste').append(el('p', { class: 'vide', text: 'Impossible de charger les données. Vérifiez votre connexion.' }));
+  $('liste').replaceChildren(el('p', { class: 'vide', text: 'Impossible de charger les données. Vérifiez votre connexion.' }));
 });
 })();
