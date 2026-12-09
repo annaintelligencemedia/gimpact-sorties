@@ -335,7 +335,12 @@ function ouvrirCommune() {
         var lat = p.coords.latitude, lng = p.coords.longitude, best = null, bd = 1e9;
         DATA.communes.forEach(function (c) { var k = hav(lat, lng, c[1], c[2]); if (k < bd) { bd = k; best = c; } });
         choisirCommune({ nom: best && bd < 8 ? best[0] : 'Ma position', dep: best && bd < 8 ? best[3] : '', lat: lat, lng: lng });
-      }, function () { msg.textContent = 'Position indisponible. Saisissez votre commune.'; }, { timeout: 10000 });
+      }, function (err) {
+        var c = err && err.code;
+        msg.textContent = c === 1 ? "Autorisation refusée. Touchez le cadenas à côté de l'adresse, choisissez « Position » puis « Autoriser », et réessayez. Ou saisissez votre commune."
+          : c === 3 ? 'Le téléphone met trop de temps à vous localiser. Réessayez dehors ou saisissez votre commune.'
+          : "Votre appareil n'a pas donné sa position (localisation désactivée ?). Activez la localisation dans les réglages ou saisissez votre commune.";
+      }, { timeout: 20000, maximumAge: 600000, enableHighAccuracy: false });
     } }));
   }
   d.append(msg, el('button', { class: 'lien', text: 'Fermer', onclick: function () { d.close(); } }));

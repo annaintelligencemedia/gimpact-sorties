@@ -46,7 +46,7 @@ def main():
     os.makedirs(dossier, exist_ok=True)
     open(os.path.join(dossier, "lien.txt"), "w", encoding="utf-8").write(lien + "\n")
     open(os.path.join(dossier, "widget.html"), "w", encoding="utf-8").write(
-        f'<iframe src="{emb}" width="100%" height="640" style="border:0;max-width:480px" title="Sorties autour de chez vous" loading="lazy"></iframe>\n')
+        f'<iframe src="{emb}" width="100%" height="640" style="border:0;max-width:480px" title="Sorties autour de chez vous" loading="lazy" allow="geolocation"></iframe>\n')
     qr = segno.make(lien, error="m")
     qr.save(os.path.join(dossier, "qr.svg"), scale=10, border=4)
     qr.save(os.path.join(dossier, "qr.png"), scale=12, border=4)
