@@ -267,7 +267,10 @@ function dessinerCarte(res) {
   });
   setTimeout(function () {
     carte.invalidateSize();
-    if (pts.length > 1) carte.fitBounds(pts, { padding: [30, 30], maxZoom: 14 }); else carte.setView(pts[0], 13);
+    // centré sur la commune, zoom selon la distance ; en recherche, on cadre les résultats
+    var d = etat.f[mode].dist, zoom = d === 'pied' ? 15 : d === 5 ? 12 : d === 10 ? 11 : 10;
+    if (motsRecherche().length && pts.length > 1) carte.fitBounds(pts, { padding: [30, 30], maxZoom: 14 });
+    else carte.setView([c.lat, c.lng], zoom);
   }, 0);
 }
 
