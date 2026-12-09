@@ -20,8 +20,9 @@ var etat = {
   f: { sorties: { types: [], dist: 'tout', quand: 'tout' }, lieux: { types: [], dist: 5 } },
   favs: []
 };
-var DATA = { sorties: [], lieux: [], communes: [] };
-var carte = null, couche = null, evInstall = null, limite = 60;
+var DATA = { sorties: [], lieux: [], communes: [], partenaires: [] };
+var couleurLien = null;
+var carte = null, couche = null, evInstall = null, limite = 60, couleurPrincipale = '#FF7420';
 var QUAND = [['tout', 'Toutes dates'], ['jour', "Aujourd'hui"], ['weekend', 'Ce week-end'], ['semaine', '7 jours']];
 var URL_LIEUX = 'https://g-impact.autonomus.fr/lieux/#gi-form';
 var URL_SORTIE = 'https://g-impact.autonomus.fr/sorties/#gi-form';
@@ -76,6 +77,34 @@ function pastille(m, dist) {
 }
 
 // ---------- résultats ----------
+// ---------- offices partenaires : mise à la une signalée « Partenaire », couleur du territoire ----------
+function partenaireActif() {
+  var best = null, bd = 1e9;
+  DATA.partenaires.forEach(function (p) {
+    if (p.actif === false) return;
+    var k = hav(etat.commune.lat, etat.commune.lng, p.lat, p.lng);
+    if (k <= (p.rayon || 30) && k < bd) { best = p; bd = k; }
+  });
+  return best;
+}
+function estPartenaire(it, p) { return !!(p && it.source && norm(it.source).indexOf(norm(p.source)) >= 0); }
+function hexRgb(h) { h = h.replace('#', ''); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; }
+function melange(h, avec, t) {
+  var a = hexRgb(h);
+  return '#' + a.map(function (v) { var x = Math.round(v + (avec - v) * t); return (x < 16 ? '0' : '') + x.toString(16); }).join('');
+}
+function appliquerTheme(hex) {
+  var r = document.documentElement.style, ok = hex && /^#?[0-9a-fA-F]{6}$/.test(hex);
+  ['--orange', '--orange2', '--orange-txt', '--sur-orange'].forEach(function (v) { r.removeProperty(v); });
+  couleurPrincipale = '#FF7420';
+  if (!ok) return;
+  hex = '#' + hex.replace('#', '');
+  var c = hexRgb(hex), lum = (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255;
+  couleurPrincipale = hex;
+  r.setProperty('--orange', hex); r.setProperty('--orange2', melange(hex, 255, 0.35));
+  r.setProperty('--orange-txt', lum > 0.55 ? melange(hex, 0, 0.45) : hex);
+  r.setProperty('--sur-orange', lum > 0.55 ? '#1F1F1F' : '#FFFFFF');
+}
 function bornes(q) {
   var d = new Date(), today = iso(d), w = d.getDay();
   function plus(n) { var e = new Date(d); e.setDate(e.getDate() + n); return iso(e); }
@@ -103,7 +132,9 @@ function resultats() {
     if (mots.length) { var tx = texteRecherche(mode, x.it); return mots.every(function (w) { return tx.indexOf(w) >= 0; }); }
     return dansRayon(x.m, f.dist);
   });
+  var part = mode === 'sorties' ? partenaireActif() : null;
   src.sort(function (a, b) {
+    if (part) { var pa = estPartenaire(a.it, part) ? 0 : 1, pb = estPartenaire(b.it, part) ? 0 : 1; if (pa !== pb) return pa - pb; }
     if (mode === 'sorties' && a.it.debut !== b.it.debut) return a.it.debut < b.it.debut ? -1 : 1;
     return a.m.voiture - b.m.voiture;
   });
@@ -202,6 +233,7 @@ function ligneSortie(x, premier) {
     el('div', { class: 'date' }, [el('b', { text: String(j.getDate()) }), el('span', { text: j.toLocaleDateString('fr-FR', { month: 'short' }) })]),
     el('div', { class: 't' }, [
       el('div', { class: 'titre', text: s.titre }),
+      estPartenaire(s, partenaireActif()) ? el('span', { class: 'badge', text: 'Partenaire' }) : null,
       el('div', { class: 'small', text: s.commune + ' · ' + j.toLocaleDateString('fr-FR', { weekday: 'short' }) + (s.heure ? ' · ' + s.heure.replace(':', ' h ').replace(/ h 00$/, ' h') : '') })
     ]),
     etat.favs.indexOf(s.id) >= 0 ? el('i', { class: 'ti ti-heart-filled', style: 'color:var(--orange);font-size:18px', 'aria-label': 'Gardée' }) : null,
@@ -283,7 +315,7 @@ function dessinerCarte(res) {
   if (L.Browser.mobile) lg.push(el('span', { class: 'small astuce', text: 'Deux doigts pour déplacer la carte, un doigt pour faire défiler la page.' }));
   $('legende').replaceChildren.apply($('legende'), lg);
   var pts = [[c.lat, c.lng]];
-  L.circleMarker([c.lat, c.lng], { radius: 8, color: '#FF7420', weight: 3, fillColor: '#FFFFFF', fillOpacity: 1 })
+  L.circleMarker([c.lat, c.lng], { radius: 8, color: couleurPrincipale, weight: 3, fillColor: '#FFFFFF', fillOpacity: 1 })
     .bindPopup('Vous êtes ici : ' + c.nom).addTo(couche);
   var groupes = {}, ordre = [];
   res.slice(0, 400).forEach(function (x) {
@@ -349,6 +381,7 @@ function ouvrirFiche(kind, id) {
       ligneFiche('car', 'À ' + Math.round(m.voiture) + ' km en voiture' + (m.marche <= 500 ? ', ' + m.marche + ' m à pied' : '')),
       it.fin > it.debut ? ligneFiche('calendar', "Jusqu'au " + jourDe(it.fin).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })) : null,
       it.texte ? el('p', { text: it.texte, style: 'color:var(--texte2)' }) : null,
+      estPartenaire(it, partenaireActif()) ? el('p', { class: 'small' }, [el('span', { class: 'badge', text: 'Partenaire' }), ' ' + partenaireActif().nom + ' : mise en avant sur son territoire']) : null,
       it.source ? el('p', { class: 'small', text: it.source.indexOf('DATAtourisme') === 0 ? 'Source : ' + it.source.replace('DATAtourisme · ', '') + ', via DATAtourisme (Licence Ouverte 2.0)' : 'Source : ' + it.source }) : null,
       it.lien ? el('a', { class: 'lien', text: 'En savoir plus', href: it.lien, target: '_blank', rel: 'noopener', style: 'margin:0 0 4px;color:var(--orange)' }) : null,
       el('a', { class: 'btn', text: 'Itinéraire', target: '_blank', rel: 'noopener',
@@ -433,7 +466,11 @@ function rafraichir(keep) {
   });
   Array.prototype.forEach.call(document.querySelectorAll('.nav button'), function (b) { b.classList.toggle('on', b.dataset.view === etat.vue); });
   controles();
+  var pa = partenaireActif();
+  appliquerTheme(couleurLien || (pa && pa.couleur));
   var res = dessinerListe();
+  if (pa && etat.vue !== 'mes' && etat.mode === 'sorties' && res.some(function (x) { return estPartenaire(x.it, pa); }))
+    $('liste').prepend(el('p', { class: 'une', text: 'À la une : ' + pa.nom + ' (partenaire)' }));
   $('exemple').hidden = !res.some(function (x) { return x.it.ex; });
   $('rech').hidden = etat.vue === 'mes';
   $('liste').hidden = false;
@@ -453,6 +490,7 @@ function appliquerLien() {
     var ok = DISTS.filter(function (x) { return String(x[0]) === d; })[0];
     if (ok) etat.f.sorties.dist = ok[0];
   }
+  if (p.get('couleur') && /^#?[0-9a-fA-F]{6}$/.test(p.get('couleur'))) couleurLien = p.get('couleur');
   if (o) $('seg').before(el('p', { class: 'partenaire', text: 'Agenda proposé avec ' + o.slice(0, 60) }));
   if (p.get('emb') === '1') document.body.classList.add('emb');
 }
@@ -495,10 +533,10 @@ function chargerOffices() {
     return d ? d.sorties : [];
   });
 }
-Promise.all([chargerSorties(), chargerOffices(), json('data/lieux.json'), json('data/communes.json')]).then(function (r) {
+Promise.all([chargerSorties(), chargerOffices(), json('data/lieux.json'), json('data/communes.json'), json('data/partenaires.json').catch(function () { return { partenaires: [] }; })]).then(function (r) {
   var vus = {};
   DATA.sorties = r[0].sorties.concat(r[1]).filter(function (s) { if (vus[s.id]) return false; vus[s.id] = 1; return true; });
-  DATA.lieux = r[2].lieux; DATA.communes = r[3];
+  DATA.lieux = r[2].lieux; DATA.communes = r[3]; DATA.partenaires = (r[4] && r[4].partenaires) || [];
   appliquerLien();
     rafraichir();
 }).catch(function () {
