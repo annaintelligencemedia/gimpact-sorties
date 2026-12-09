@@ -87,7 +87,7 @@ def analyser(h, aujourdhui):
 def main():
     communes = json.load(open(os.path.join(RACINE, 'data', 'communes.json'), encoding='utf-8'))
     idx = {}
-    for n, la, lo in communes:
+    for n, la, lo, *_ in communes:
         idx.setdefault(norm(n), (n, la, lo))
     vus = {}
     aujourdhui = datetime.date.today()

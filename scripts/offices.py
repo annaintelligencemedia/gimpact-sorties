@@ -383,7 +383,7 @@ _COMM = {}
 
 def COMMUNES():
     if not _COMM:
-        for n, la, lo in json.load(open(os.path.join(ROOT, "data", "communes-17.json"), encoding="utf-8")):
+        for n, la, lo, *_ in json.load(open(os.path.join(ROOT, "data", "communes-17.json"), encoding="utf-8")):
             _COMM[n.lower()] = (la, lo)
     return _COMM
 

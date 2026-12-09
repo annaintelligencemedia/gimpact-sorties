@@ -81,7 +81,7 @@ input.champ:focus{outline:3px solid rgba(255,116,32,.5)}
 .suggestions button:last-child{border:0}
 .ios{margin:8px 16px 0;padding:9px 14px;border-radius:20px;background:var(--creux);box-shadow:var(--creuse);color:var(--texte2);font-size:12px}
 [hidden]{display:none!important}
-body[data-vue=mes] .seg,body[data-vue=mes] #controls,body[data-vue=rech] .seg,body[data-vue=rech] #controls{display:none}
+body[data-vue=mes] .seg,body[data-vue=mes] #controls{display:none}
 .rech{padding:0 16px}
 .rech input.champ{margin-top:14px}
 .chips.defile{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:12px}
@@ -91,3 +91,17 @@ body[data-vue=mes] .seg,body[data-vue=mes] #controls,body[data-vue=rech] .seg,bo
 .partenaire{margin:8px 16px 0;font-size:12px;color:var(--orange-txt)}
 .emb #btn-install,.emb .ios{display:none!important}
 @media (prefers-reduced-motion:reduce){button{transition:none}}
+
+.sheet.fiche{position:relative}
+.coeur{position:absolute;top:16px;right:16px;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--texte2);background:linear-gradient(180deg,#fff,#F7EBE4);box-shadow:var(--relief)}
+.coeur[aria-pressed=true]{color:var(--orange);background:linear-gradient(180deg,#fff,#FFE3D1)}
+.menu-liste{display:flex;flex-direction:column;margin-top:10px;border-radius:20px;overflow:hidden;background:#fff;box-shadow:var(--relief)}
+.menu-liste>*{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--ligne);text-align:left;text-decoration:none;color:var(--texte);width:100%}
+.menu-liste>*:last-child{border:0}
+.menu-liste i{font-size:22px;color:var(--orange)}
+.pt{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
+.chip .pt{margin-right:-2px}
+.legende{background:rgba(255,255,255,.94);padding:8px 10px;border-radius:14px;font-size:12px;line-height:1.7;box-shadow:0 2px 8px rgba(80,50,60,.25)}
+.legende span{display:flex;align-items:center;gap:6px}
+.leaflet-popup-content .pop-l{display:block;margin:4px 0}
+.dep{font-size:12px;color:var(--texte2);margin-left:6px}

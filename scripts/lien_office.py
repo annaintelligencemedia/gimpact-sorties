@@ -22,6 +22,7 @@ def main():
     a.add_argument("commune")
     a.add_argument("--dist", default="tout", choices=["tout", "5", "10", "20", "30", "pied"])
     a.add_argument("--base")
+    a.add_argument("--dep", help="numéro du département si le nom existe en plusieurs exemplaires")
     a = a.parse_args()
     base = a.base or (open(BASE_FICHIER, encoding="utf-8").read().strip() if os.path.exists(BASE_FICHIER) else None)
     if not base:
@@ -30,11 +31,15 @@ def main():
         base += "/"
     open(BASE_FICHIER, "w", encoding="utf-8").write(base)
     communes = json.load(open(os.path.join(RACINE, "data", "communes.json"), encoding="utf-8"))
-    trouvee = next((c[0] for c in communes if norm(c[0]) == norm(a.commune)), None)
+    cand = [c for c in communes if norm(c[0]) == norm(a.commune) and (not a.dep or c[3] == a.dep)]
+    if len(cand) > 1:
+        sys.exit("Plusieurs communes portent ce nom : " + ", ".join(f"{c[0]} ({c[3]})" for c in cand) + ". Ajoutez --dep NUMERO.")
+    trouvee = cand[0][0] if cand else None
+    dep = cand[0][3] if cand else None
     if not trouvee:
         proches = [c[0] for c in communes if norm(a.commune)[:4] in norm(c[0])][:8]
         sys.exit(f"Commune « {a.commune} » introuvable. Proches : {', '.join(proches) or 'aucune'}")
-    q = {"c": trouvee, "d": a.dist, "o": a.office}
+    q = {"c": trouvee, "dep": dep, "d": a.dist, "o": a.office}
     lien = base + "?" + urllib.parse.urlencode(q)
     emb = base + "?" + urllib.parse.urlencode(dict(q, emb="1"))
     dossier = os.path.join(RACINE, "outils", "offices", re.sub(r"[^a-z0-9]+", "-", norm(a.office)).strip("-"))

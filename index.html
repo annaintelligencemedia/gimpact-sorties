@@ -24,7 +24,7 @@
       <span class="nom" id="commune-nom">…</span>
     </button>
     <button class="icon-btn" id="btn-install" hidden aria-label="Installer l'app"><i class="ti ti-download"></i></button>
-    <button class="icon-btn" id="btn-filtres" aria-label="Ouvrir les filtres"><i class="ti ti-adjustments-horizontal"></i></button>
+    <button class="icon-btn" id="btn-menu" aria-label="Ouvrir le menu"><i class="ti ti-menu-2"></i></button>
   </header>
 
   <div class="seg" id="seg" role="tablist" aria-label="Sorties ou lieux">
@@ -36,7 +36,7 @@
 
   <main class="panel" id="panel">
     <p class="exemple" id="exemple" hidden>Les lieux marqués « exemple » sont fictifs.</p>
-    <div class="rech" id="rech" hidden><input class="champ" id="q" type="search" placeholder="Un lieu, une sortie, une commune…" autocomplete="off" aria-label="Rechercher un lieu ou une sortie"></div>
+    <div class="rech" id="rech" hidden><input class="champ" id="q" type="search" placeholder="Rechercher une sortie…" autocomplete="off" aria-label="Rechercher"></div>
     <h2 class="compteur" id="compteur"></h2>
     <div id="liste" class="liste"></div>
     <div id="carte" class="carte" hidden></div>
@@ -45,12 +45,11 @@
   <nav class="nav" aria-label="Menu principal">
     <button data-view="liste" class="on"><i class="ti ti-list"></i>Liste</button>
     <button data-view="carte"><i class="ti ti-map-2"></i>Carte</button>
-    <button data-view="rech"><i class="ti ti-search"></i>Rechercher</button>
     <button data-view="mes"><i class="ti ti-heart"></i>Mes sorties</button>
   </nav>
 </div>
 
-<dialog id="dlg-filtres" class="sheet"></dialog>
+<dialog id="dlg-menu" class="sheet"></dialog>
 <dialog id="dlg-commune" class="sheet"></dialog>
 <dialog id="dlg-fiche" class="sheet"></dialog>
 

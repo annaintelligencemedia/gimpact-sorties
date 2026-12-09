@@ -3,11 +3,15 @@
 
 var LS = 'gi-sorties-etat';
 var TYPES = {
-  sorties: [['art', 'Art', 'palette'], ['culture', 'Culture', 'book-2'], ['nature', 'Nature', 'leaf'], ['sport', 'Sport', 'run']],
-  lieux: [['monument', 'Monuments', 'building-castle'], ['tierslieu', 'Tiers-lieux', 'armchair'],
-    ['recyclerie', 'Recycleries', 'recycle'], ['caritatif', 'Caritatifs', 'heart-handshake'],
-    ['association', 'Associations', 'users-group'], ['artistique', 'Artistiques', 'palette'], ['nature', 'Nature', 'leaf']]
+  sorties: [['art', 'Art', 'palette', '#DB2777'], ['culture', 'Culture', 'book-2', '#7C3AED'], ['nature', 'Nature', 'leaf', '#16A34A'], ['sport', 'Sport', 'run', '#2563EB']],
+  lieux: [['monument', 'Monuments', 'building-castle', '#B45309'], ['tierslieu', 'Tiers-lieux', 'armchair', '#0891B2'],
+    ['recyclerie', 'Recycleries', 'recycle', '#65A30D'], ['caritatif', 'Caritatifs', 'heart-handshake', '#DC2626'],
+    ['association', 'Associations', 'users-group', '#7C3AED'], ['artistique', 'Artistiques', 'palette', '#DB2777'], ['nature', 'Nature', 'leaf', '#16A34A']]
 };
+function couleur(mode, code) {
+  var t = TYPES[mode].filter(function (x) { return x[0] === code; })[0];
+  return t ? t[3] : '#FF7420';
+}
 var DISTS = [['pied', '500 m à pied'], [5, '0-5 km'], [10, '6-10 km'], [20, '11-20 km'], [30, '+20 km'], ['tout', 'Toutes']];
 
 var etat = {
@@ -17,9 +21,10 @@ var etat = {
   favs: []
 };
 var DATA = { sorties: [], lieux: [], communes: [] };
-var carte = null, couche = null;
+var carte = null, couche = null, legende = null, evInstall = null;
 
 try { var sv = JSON.parse(localStorage.getItem(LS)); if (sv) { Object.assign(etat, sv); } } catch (e) {}
+if (etat.vue === 'rech') etat.vue = 'liste';
 
 function $(id) { return document.getElementById(id); }
 function el(tag, p, kids) {
@@ -68,13 +73,21 @@ function pastille(m, dist) {
 }
 
 // ---------- résultats ----------
+// recherche ciblée : sur les sorties OU sur les lieux selon l'onglet ; tous les mots doivent se retrouver ; la distance ne limite plus
+function motsRecherche() { return norm($('q').value.trim()).split(/\s+/).filter(Boolean); }
+function texteRecherche(mode, it) {
+  if (mode === 'sorties') return norm([it.titre, it.commune, it.lieu, it.texte, it.genre].join(' '));
+  var ty = TYPES.lieux.filter(function (x) { return x[0] === it.type; })[0];
+  return norm([it.nom, it.commune, it.texte, ty ? ty[1] : ''].join(' '));
+}
 function resultats() {
-  var mode = etat.mode, f = etat.f[mode], today = iso(new Date());
+  var mode = etat.mode, f = etat.f[mode], today = iso(new Date()), mots = motsRecherche();
   var src = (mode === 'sorties' ? DATA.sorties : DATA.lieux).map(function (it) { return { it: it, m: mesure(it) }; });
   src = src.filter(function (x) {
     if (mode === 'sorties' && x.it.fin < today) return false;
     var t = mode === 'sorties' ? x.it.genre : x.it.type;
     if (f.types.length && f.types.indexOf(t) < 0) return false;
+    if (mots.length) { var tx = texteRecherche(mode, x.it); return mots.every(function (w) { return tx.indexOf(w) >= 0; }); }
     return dansRayon(x.m, f.dist);
   });
   src.sort(function (a, b) {
@@ -107,7 +120,7 @@ function statut(l) {
 
 // ---------- contrôles (pastilles + règle) ----------
 function pastilleType(t, f, onclick) {
-  return el('button', { class: 'chip', 'aria-pressed': String(f.types.indexOf(t[0]) >= 0), onclick: onclick }, [ico(t[2]), t[1]]);
+  return el('button', { class: 'chip', 'aria-pressed': String(f.types.indexOf(t[0]) >= 0), onclick: onclick }, [el('span', { class: 'pt', style: 'background:' + t[3] }), t[1]]);
 }
 function toggleType(code) {
   var f = etat.f[etat.mode], i = f.types.indexOf(code);
@@ -138,31 +151,27 @@ function controles() {
   box.append(chips, regle());
 }
 
-// ---------- feuille de filtres ----------
-function remplirFiltres() {
-  var d = $('dlg-filtres'), mode = etat.mode, f = etat.f[mode], n = resultats().length;
-  d.replaceChildren();
-  d.append(
-    el('h3', { text: mode === 'sorties' ? 'Filtrer les sorties' : 'Filtrer les lieux' }),
-    el('p', { class: 'small', text: (mode === 'sorties' ? 'Les lieux' : 'Les sorties') + ' ont leurs propres filtres.' }),
-    el('h4', { text: mode === 'sorties' ? 'Type de sortie' : 'Type de lieu' })
-  );
-  var chips = el('div', { class: 'chips' });
-  TYPES[mode].forEach(function (t) { chips.append(pastilleType(t, f, function () { toggleType(t[0]); })); });
-  d.append(chips, el('h4', { text: 'Distance' }));
-  function dist(i) {
-    return el('button', { class: 'chip', 'aria-pressed': String(f.dist === DISTS[i][0]), onclick: function () { choisirDist(DISTS[i][0]); } },
-      [DISTS[i][1]]);
-  }
-  d.append(el('div', { class: 'sub' }, [ico('walk'), 'À pied']), el('div', { class: 'chips' }, [dist(0)]));
-  d.append(el('div', { class: 'sub' }, [ico('car'), 'En voiture']), el('div', { class: 'chips' }, [dist(5), dist(1), dist(2), dist(3), dist(4)]));
-  d.append(
-    el('button', { class: 'lien', text: 'Tout effacer', onclick: function () { f.types = []; rafraichir(); } }),
-    el('button', { class: 'btn', text: 'Voir ' + pluriel(n, mode === 'sorties' ? 'sortie' : 'lieu', mode === 'sorties' ? 'sorties' : 'lieux'),
-      onclick: function () { d.close(); } })
-  );
+// ---------- menu ----------
+function ouvrirMenu() {
+  var d = $('dlg-menu');
+  function aller(txt, icone, fn) { return el('button', { onclick: function () { d.close(); fn(); } }, [ico(icone), txt]); }
+  function lien(txt, icone, href) { return el('a', { href: href, target: '_blank', rel: 'noopener' }, [ico(icone), txt]); }
+  function vers(mode, vue) { $('q').value = ''; etat.mode = mode; etat.vue = vue; rafraichir(); }
+  var liste = el('div', { class: 'menu-liste' }, [
+    aller('Les sorties', 'calendar-event', function () { vers('sorties', 'liste'); }),
+    aller('Les lieux', 'map-pin', function () { vers('lieux', 'liste'); }),
+    aller('La carte', 'map-2', function () { etat.vue = 'carte'; rafraichir(); }),
+    aller('Mes sorties gardées', 'heart', function () { etat.vue = 'mes'; rafraichir(); }),
+    aller('Changer de commune', 'home-search', ouvrirCommune),
+    lien('Proposer une sortie', 'circle-plus', 'https://g-impact.autonomus.fr/'),
+    lien('Le site Ğ-impact', 'world', 'https://g-impact.autonomus.fr/')
+  ]);
+  if (evInstall) liste.append(aller("Installer l'app", 'download', function () { $('btn-install').click(); }));
+  d.replaceChildren(el('h3', { text: 'Menu' }), liste,
+    el('p', { class: 'small', text: 'Sources : particuliers du site Ğ-impact, offices de tourisme, OpenAgenda et DATAtourisme (Licence Ouverte 2.0).' }),
+    el('button', { class: 'lien', text: 'Fermer', onclick: function () { d.close(); } }));
+  d.showModal();
 }
-function ouvrirFiltres() { remplirFiltres(); if (!$('dlg-filtres').open) $('dlg-filtres').showModal(); }
 
 // ---------- liste ----------
 function ligneSortie(x, premier) {
@@ -174,71 +183,43 @@ function ligneSortie(x, premier) {
       el('div', { class: 'titre', text: s.titre }),
       el('div', { class: 'small', text: s.commune + ' · ' + j.toLocaleDateString('fr-FR', { weekday: 'short' }) + (s.heure ? ' · ' + s.heure.replace(':', ' h ').replace(/ h 00$/, ' h') : '') })
     ]),
-    etat.favs.indexOf(s.id) >= 0 ? el('i', { class: 'ti ti-heart', style: 'color:var(--orange);font-size:18px', 'aria-label': 'Gardée' }) : null,
-    pastille(x.m, etat.vue === 'mes' || etat.vue === 'rech' ? 'voiture' : f.dist)
+    etat.favs.indexOf(s.id) >= 0 ? el('i', { class: 'ti ti-heart-filled', style: 'color:var(--orange);font-size:18px', 'aria-label': 'Gardée' }) : null,
+    pastille(x.m, etat.vue === 'mes' || motsRecherche().length ? 'voiture' : f.dist)
   ]);
 }
 function ligneLieu(x) {
   var l = x.it, st = statut(l), type = TYPES.lieux.filter(function (t) { return t[0] === l.type; })[0];
   return el('button', { class: 'row', onclick: function () { ouvrirFiche('lieu', l.id); } }, [
-    el('div', { class: 'ic' + (st && !st.ouvert ? ' ferme' : '') }, [ico(type[2])]),
+    el('div', { class: 'ic' + (st && !st.ouvert ? ' ferme' : ''), style: 'color:' + type[3] }, [ico(type[2])]),
     el('div', { class: 't' }, [
       el('div', { class: 'titre', text: l.nom }),
       el('div', { class: 'small', text: type[1].replace(/s$/, '') + (st ? ' · ' + st.txt : ' · ' + l.commune) + (l.ex ? ' · exemple' : '') })
     ]),
-    pastille(x.m, etat.vue === 'rech' ? 'voiture' : etat.f.lieux.dist)
+    pastille(x.m, motsRecherche().length ? 'voiture' : etat.f.lieux.dist)
   ]);
-}
-// recherche : tous les mots saisis doivent se retrouver dans le titre, la commune, le lieu ou le texte
-function rechercher() {
-  var mots = norm($('q').value.trim()).split(/\s+/).filter(Boolean), today = iso(new Date()), out = [];
-  if (!mots.length) return null;
-  function tous(txt) { return mots.every(function (m) { return txt.indexOf(m) >= 0; }); }
-  DATA.sorties.forEach(function (s) {
-    if (s.fin < today) return;
-    var t = norm(s.titre);
-    if (tous(t + ' ' + norm([s.commune, s.lieu, s.texte, s.genre].join(' ')))) out.push({ kind: 'sortie', it: s, m: mesure(s), rang: tous(t) ? 0 : 1 });
-  });
-  DATA.lieux.forEach(function (l) {
-    var t = norm(l.nom), ty = TYPES.lieux.filter(function (x) { return x[0] === l.type; })[0];
-    if (tous(t + ' ' + norm([l.commune, l.texte, ty ? ty[1] : ''].join(' ')))) out.push({ kind: 'lieu', it: l, m: mesure(l), rang: tous(t) ? 0 : 1 });
-  });
-  out.sort(function (a, b) { return a.rang - b.rang || a.m.voiture - b.m.voiture; });
-  return out;
 }
 function dessinerListe() {
   var box = $('liste'), res, mode = etat.mode;
   box.replaceChildren();
-  if (etat.vue === 'rech') {
-    res = rechercher();
-    if (res === null) {
-      $('compteur').textContent = 'Rechercher';
-      box.append(el('p', { class: 'vide', text: 'Tapez un nom de lieu, de commune ou de sortie.' }));
-      return [];
-    }
-    var tot = res.length;
-    $('compteur').textContent = pluriel(tot, 'résultat', 'résultats');
-    res.slice(0, 60).forEach(function (x) { box.append(x.kind === 'sortie' ? ligneSortie(x, false) : ligneLieu(x)); });
-    if (!tot) box.append(el('p', { class: 'vide', text: 'Aucun résultat. Essayez un autre mot ou une autre orthographe.' }));
-    return [];
-  }
   if (etat.vue === 'mes') {
     res = favorites();
     $('compteur').textContent = pluriel(res.length, 'sortie gardée', 'sorties gardées');
     res.forEach(function (x, i) { box.append(ligneSortie(x, i === 0)); });
-    if (!res.length) box.append(el('p', { class: 'vide', text: 'Touchez « Garder » sur une sortie pour la retrouver ici.' }));
+    if (!res.length) box.append(el('p', { class: 'vide', text: 'Touchez le cœur dans une sortie pour la retrouver ici.' }));
     return res;
   }
   res = resultats();
-  $('compteur').textContent = pluriel(res.length, mode === 'sorties' ? 'sortie' : 'lieu', mode === 'sorties' ? 'sorties' : 'lieux') + ' ' + phraseDist(etat.f[mode]);
-  res.forEach(function (x, i) { box.append(mode === 'sorties' ? ligneSortie(x, i === 0) : ligneLieu(x)); });
-  if (!res.length) box.append(el('p', { class: 'vide', text: 'Rien à cette distance. Essayez une distance plus grande ou retirez un filtre.' }));
+  var rech = motsRecherche().length, nom = mode === 'sorties' ? ['sortie', 'sorties'] : ['lieu', 'lieux'];
+  $('compteur').textContent = pluriel(res.length, nom[0], nom[1]) + (rech ? (mode === 'sorties' ? ' trouvée' : ' trouvé') + (res.length > 1 ? 's' : '') + ' (toute la région)' : ' ' + phraseDist(etat.f[mode]));
+  if (rech && res.length > 100) res = res.slice(0, 100);
+  res.forEach(function (x, i) { box.append(mode === 'sorties' ? ligneSortie(x, i === 0 && !rech) : ligneLieu(x)); });
+  if (!res.length) box.append(el('p', { class: 'vide', text: rech ? 'Aucun résultat. Essayez un autre mot ou une autre orthographe.' : 'Rien à cette distance. Essayez une distance plus grande ou retirez un filtre.' }));
   return res;
 }
 
 // ---------- carte ----------
 function dessinerCarte(res) {
-  var c = etat.commune;
+  var c = etat.commune, mode = etat.mode, kind = mode === 'sorties' ? 'sortie' : 'lieu';
   if (!window.L) { $('carte').textContent = 'Carte indisponible hors connexion.'; return; }
   if (!carte) {
     carte = L.map($('carte'));
@@ -246,14 +227,33 @@ function dessinerCarte(res) {
     couche = L.layerGroup().addTo(carte);
   }
   couche.clearLayers();
+  if (legende) { carte.removeControl(legende); }
+  legende = L.control({ position: 'bottomleft' });
+  legende.onAdd = function () {
+    var d = el('div', { class: 'legende' });
+    TYPES[mode].forEach(function (t) { d.append(el('span', {}, [el('span', { class: 'pt', style: 'background:' + t[3] }), t[1]])); });
+    return d;
+  };
+  legende.addTo(carte);
   var pts = [[c.lat, c.lng]];
-  L.circleMarker([c.lat, c.lng], { radius: 8, color: '#FF7420', weight: 3, fillColor: '#FFFFFF', fillOpacity: 1 }).addTo(couche);
-  res.forEach(function (x) {
-    var kind = etat.mode === 'sorties' ? 'sortie' : 'lieu';
-    var pop = el('div', {}, [el('b', { text: x.it.titre || x.it.nom }), el('br'),
-      el('a', { href: '#', text: 'Voir la fiche', onclick: function (e) { e.preventDefault(); ouvrirFiche(kind, x.it.id); } })]);
-    L.circleMarker([x.it.lat, x.it.lng], { radius: 9, color: '#FFFFFF', weight: 3, fillColor: '#FF7420', fillOpacity: 1 }).bindPopup(pop).addTo(couche);
-    pts.push([x.it.lat, x.it.lng]);
+  L.circleMarker([c.lat, c.lng], { radius: 8, color: '#FF7420', weight: 3, fillColor: '#FFFFFF', fillOpacity: 1 })
+    .bindPopup('Vous êtes ici : ' + c.nom).addTo(couche);
+  var groupes = {}, ordre = [];
+  res.slice(0, 400).forEach(function (x) {
+    var k = x.it.lat.toFixed(4) + ',' + x.it.lng.toFixed(4);
+    if (!groupes[k]) { groupes[k] = []; ordre.push(k); }
+    groupes[k].push(x);
+  });
+  ordre.forEach(function (k) {
+    var g = groupes[k], p0 = g[0].it, code = mode === 'sorties' ? p0.genre : p0.type;
+    var pop = el('div', {}, g.slice(0, 6).map(function (x) {
+      var t = x.it.titre || x.it.nom;
+      return el('a', { class: 'pop-l', href: '#', text: t, onclick: function (e) { e.preventDefault(); ouvrirFiche(kind, x.it.id); } });
+    }));
+    if (g.length > 6) pop.append(el('span', { class: 'small', text: '+ ' + (g.length - 6) + ' autres au même endroit' }));
+    L.circleMarker([p0.lat, p0.lng], { radius: 10, color: '#FFFFFF', weight: 3, fillColor: couleur(mode, code), fillOpacity: 1, bubblingMouseEvents: false })
+      .bindPopup(pop).addTo(couche);
+    pts.push([p0.lat, p0.lng]);
   });
   setTimeout(function () {
     carte.invalidateSize();
@@ -271,6 +271,10 @@ function ouvrirFiche(kind, id) {
     it = DATA.sorties.filter(function (s) { return s.id === id; })[0]; m = mesure(it);
     var today = iso(new Date()), j = jourDe(it.debut < today ? today : it.debut), garde = etat.favs.indexOf(id) >= 0;
     d.append(
+      el('button', { class: 'coeur', 'aria-pressed': String(garde), 'aria-label': garde ? 'Retirer des sorties gardées' : 'Garder cette sortie', onclick: function () {
+        var i = etat.favs.indexOf(id); if (i >= 0) etat.favs.splice(i, 1); else etat.favs.push(id);
+        rafraichir(); ouvrirFiche(kind, id);
+      } }, [ico(garde ? 'heart-filled' : 'heart')]),
       el('div', { class: 'gros', text: String(j.getDate()) }),
       el('div', { class: 'small', text: j.toLocaleDateString('fr-FR', { weekday: 'long', month: 'long' }) + (it.heure ? ', ' + it.heure.replace(':', ' h ').replace(/ h 00$/, ' h') : '') }),
       el('h3', { text: it.titre, style: 'margin-top:10px' }),
@@ -280,20 +284,14 @@ function ouvrirFiche(kind, id) {
       it.texte ? el('p', { text: it.texte, style: 'color:var(--texte2)' }) : null,
       it.source ? el('p', { class: 'small', text: it.source.indexOf('DATAtourisme') === 0 ? 'Source : ' + it.source.replace('DATAtourisme · ', '') + ', via DATAtourisme (Licence Ouverte 2.0)' : 'Source : ' + it.source }) : null,
       it.lien ? el('a', { class: 'lien', text: 'En savoir plus', href: it.lien, target: '_blank', rel: 'noopener', style: 'margin:0 0 4px;color:var(--orange)' }) : null,
-      el('div', { class: 'actions' }, [
-        el('button', { class: 'btn', text: garde ? 'Retirer' : 'Garder', onclick: function () {
-          var i = etat.favs.indexOf(id); if (i >= 0) etat.favs.splice(i, 1); else etat.favs.push(id);
-          rafraichir(); ouvrirFiche(kind, id);
-        } }),
-        el('a', { class: 'btn sec', text: 'Itinéraire', target: '_blank', rel: 'noopener',
-          href: 'https://www.google.com/maps/dir/?api=1&destination=' + it.lat + ',' + it.lng })
-      ])
+      el('a', { class: 'btn', text: 'Itinéraire', target: '_blank', rel: 'noopener',
+        href: 'https://www.google.com/maps/dir/?api=1&destination=' + it.lat + ',' + it.lng })
     );
   } else {
     it = DATA.lieux.filter(function (l) { return l.id === id; })[0]; m = mesure(it);
     var st = statut(it), type = TYPES.lieux.filter(function (t) { return t[0] === it.type; })[0];
     d.append(
-      el('div', { class: 'ic', style: 'width:56px;height:56px;font-size:30px' }, [ico(type[2])]),
+      el('div', { class: 'ic', style: 'width:56px;height:56px;font-size:30px;color:' + type[3] }, [ico(type[2])]),
       el('h3', { text: it.nom, style: 'margin-top:12px' }),
       el('div', { class: 'small', text: type[1].replace(/s$/, '') }),
       ligneFiche('map-pin', it.commune),
@@ -310,29 +308,33 @@ function ouvrirFiche(kind, id) {
 }
 
 // ---------- commune ----------
-function choisirCommune(c) { etat.commune = c; $('dlg-commune').close(); rafraichir(); }
+function choisirCommune(c) { etat.commune = c; $('q').value = ''; $('dlg-commune').close(); rafraichir(); }
+function nomCommune(c) { return c.nom + (c.dep ? ' (' + c.dep + ')' : ''); }
 function ouvrirCommune() {
   var d = $('dlg-commune'), sug = el('div', { class: 'suggestions', hidden: '' }), msg = el('p', { class: 'small' });
-  var champ = el('input', { class: 'champ', type: 'text', placeholder: 'Rochechouart', autocomplete: 'off', 'aria-label': 'Nom de la commune' });
+  var champ = el('input', { class: 'champ', type: 'text', placeholder: 'Bordeaux, Poitiers, Rochechouart…', autocomplete: 'off', 'aria-label': 'Nom de la commune' });
+  function prendre(c) { choisirCommune({ nom: c[0], lat: c[1], lng: c[2], dep: c[3] }); }
   champ.addEventListener('input', function () {
     var q = norm(champ.value.trim());
     sug.replaceChildren();
     if (q.length < 2) { sug.hidden = true; return; }
     var deb = [], ctn = [];
     DATA.communes.forEach(function (c) { var n = norm(c[0]); if (n.indexOf(q) === 0) deb.push(c); else if (n.indexOf(q) > 0) ctn.push(c); });
-    deb.concat(ctn).slice(0, 8).forEach(function (c) {
-      sug.append(el('button', { text: c[0], onclick: function () { choisirCommune({ nom: c[0], lat: c[1], lng: c[2] }); } }));
+    function proche(a, b) { return hav(etat.commune.lat, etat.commune.lng, a[1], a[2]) - hav(etat.commune.lat, etat.commune.lng, b[1], b[2]); }
+    deb.sort(proche); ctn.sort(proche);
+    deb.concat(ctn).slice(0, 10).forEach(function (c) {
+      sug.append(el('button', { onclick: function () { prendre(c); } }, [c[0], el('span', { class: 'dep', text: '(' + c[3] + ')' })]));
     });
     sug.hidden = !sug.children.length;
   });
-  d.replaceChildren(el('h3', { text: 'Votre commune' }), el('p', { class: 'small', text: 'Limousin, départements voisins et Charente-Maritime.' }), champ, sug);
+  d.replaceChildren(el('h3', { text: 'Votre commune' }), el('p', { class: 'small', text: 'Toute la Nouvelle-Aquitaine. Le numéro du département est entre parenthèses.' }), champ, sug);
   if (navigator.geolocation) {
     d.append(el('button', { class: 'btn sec', text: 'Utiliser ma position', onclick: function () {
       msg.textContent = 'Recherche de votre position…';
       navigator.geolocation.getCurrentPosition(function (p) {
         var lat = p.coords.latitude, lng = p.coords.longitude, best = null, bd = 1e9;
         DATA.communes.forEach(function (c) { var k = hav(lat, lng, c[1], c[2]); if (k < bd) { bd = k; best = c; } });
-        choisirCommune({ nom: best && bd < 8 ? best[0] : 'Ma position', lat: lat, lng: lng });
+        choisirCommune({ nom: best && bd < 8 ? best[0] : 'Ma position', dep: best && bd < 8 ? best[3] : '', lat: lat, lng: lng });
       }, function () { msg.textContent = 'Position indisponible. Saisissez votre commune.'; }, { timeout: 10000 });
     } }));
   }
@@ -344,7 +346,8 @@ function ouvrirCommune() {
 function rafraichir() {
   sauver();
   document.body.dataset.vue = etat.vue;
-  $('commune-nom').textContent = etat.commune.nom;
+  $('commune-nom').textContent = nomCommune(etat.commune);
+  $('q').placeholder = etat.mode === 'sorties' ? 'Rechercher une sortie…' : 'Rechercher un lieu…';
   Array.prototype.forEach.call($('seg').children, function (b) {
     var on = b.dataset.mode === etat.mode;
     b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on));
@@ -353,19 +356,18 @@ function rafraichir() {
   controles();
   var res = dessinerListe();
   $('exemple').hidden = !res.some(function (x) { return x.it.ex; });
-  $('rech').hidden = etat.vue !== 'rech';
+  $('rech').hidden = etat.vue === 'mes';
   $('liste').hidden = etat.vue === 'carte';
   $('carte').hidden = etat.vue !== 'carte';
   if (etat.vue === 'carte') dessinerCarte(res);
-  if ($('dlg-filtres').open) remplirFiltres();
 }
 
 // ---------- lien d'un office : ?c=commune&d=distance&o=nom de l'office&emb=1 (voir outils/lien-office.html) ----------
 function appliquerLien() {
   var p = new URLSearchParams(location.search), c = p.get('c'), d = p.get('d'), o = p.get('o');
   if (c) {
-    var n = norm(c), t = DATA.communes.filter(function (x) { return norm(x[0]) === n; })[0];
-    if (t) { etat.commune = { nom: t[0], lat: t[1], lng: t[2] }; etat.mode = 'sorties'; etat.vue = 'liste'; }
+    var n = norm(c), dp = p.get('dep'), t = DATA.communes.filter(function (x) { return norm(x[0]) === n && (!dp || x[3] === dp); })[0];
+    if (t) { etat.commune = { nom: t[0], lat: t[1], lng: t[2], dep: t[3] }; etat.mode = 'sorties'; etat.vue = 'liste'; }
   }
   if (d !== null) {
     var ok = DISTS.filter(function (x) { return String(x[0]) === d; })[0];
@@ -376,16 +378,15 @@ function appliquerLien() {
 }
 
 // ---------- démarrage ----------
-Array.prototype.forEach.call($('seg').children, function (b) { b.addEventListener('click', function () { etat.mode = b.dataset.mode; rafraichir(); }); });
-Array.prototype.forEach.call(document.querySelectorAll('.nav button'), function (b) { b.addEventListener('click', function () { etat.vue = b.dataset.view; rafraichir(); if (etat.vue === 'rech') $('q').focus(); }); });
+Array.prototype.forEach.call($('seg').children, function (b) { b.addEventListener('click', function () { etat.mode = b.dataset.mode; $('q').value = ''; rafraichir(); }); });
+Array.prototype.forEach.call(document.querySelectorAll('.nav button'), function (b) { b.addEventListener('click', function () { etat.vue = b.dataset.view; rafraichir(); }); });
 $('q').addEventListener('input', function () { rafraichir(); });
-$('btn-filtres').addEventListener('click', ouvrirFiltres);
+$('btn-menu').addEventListener('click', ouvrirMenu);
 $('btn-commune').addEventListener('click', ouvrirCommune);
 Array.prototype.forEach.call(document.querySelectorAll('dialog'), function (d) {
   d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
 });
 
-var evInstall = null;
 window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); evInstall = e; $('btn-install').hidden = false; });
 $('btn-install').addEventListener('click', function () {
   if (!evInstall) return;
@@ -421,7 +422,7 @@ Promise.all([chargerSorties(), chargerOffices(), json('data/lieux.json'), json('
   appliquerLien();
     rafraichir();
 }).catch(function () {
-  $('commune-nom').textContent = etat.commune.nom;
+  $('commune-nom').textContent = nomCommune(etat.commune);
   $('liste').append(el('p', { class: 'vide', text: 'Impossible de charger les données. Vérifiez votre connexion.' }));
 });
 })();
