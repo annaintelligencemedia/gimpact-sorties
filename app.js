@@ -21,7 +21,7 @@ var etat = {
   favs: []
 };
 var DATA = { sorties: [], lieux: [], communes: [] };
-var carte = null, couche = null, legende = null, evInstall = null;
+var carte = null, couche = null, evInstall = null;
 
 try { var sv = JSON.parse(localStorage.getItem(LS)); if (sv) { Object.assign(etat, sv); } } catch (e) {}
 if (etat.vue === 'rech') etat.vue = 'liste';
@@ -225,16 +225,26 @@ function dessinerCarte(res) {
     carte = L.map($('carte'));
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap' }).addTo(carte);
     couche = L.layerGroup().addTo(carte);
+    var PleinEcran = L.Control.extend({
+      options: { position: 'topright' },
+      onAdd: function () {
+        var b = el('button', { class: 'plein-btn', type: 'button', 'aria-label': 'Carte en plein écran', title: 'Plein écran' }, [ico('arrows-maximize')]);
+        L.DomEvent.disableClickPropagation(b);
+        b.addEventListener('click', function () {
+          var on = $('cartebox').classList.toggle('plein');
+          b.replaceChildren(ico(on ? 'arrows-minimize' : 'arrows-maximize'));
+          b.setAttribute('aria-label', on ? 'Quitter le plein écran' : 'Carte en plein écran');
+          setTimeout(function () { carte.invalidateSize(); }, 50);
+        });
+        return b;
+      }
+    });
+    new PleinEcran().addTo(carte);
   }
   couche.clearLayers();
-  if (legende) { carte.removeControl(legende); }
-  legende = L.control({ position: 'bottomleft' });
-  legende.onAdd = function () {
-    var d = el('div', { class: 'legende' });
-    TYPES[mode].forEach(function (t) { d.append(el('span', {}, [el('span', { class: 'pt', style: 'background:' + t[3] }), t[1]])); });
-    return d;
-  };
-  legende.addTo(carte);
+  $('legende').replaceChildren.apply($('legende'), TYPES[mode].map(function (t) {
+    return el('span', { class: 'leg' }, [el('span', { class: 'pt', style: 'background:' + t[3] }), t[1]]);
+  }));
   var pts = [[c.lat, c.lng]];
   L.circleMarker([c.lat, c.lng], { radius: 8, color: '#FF7420', weight: 3, fillColor: '#FFFFFF', fillOpacity: 1 })
     .bindPopup('Vous êtes ici : ' + c.nom).addTo(couche);
@@ -363,7 +373,8 @@ function rafraichir() {
   $('exemple').hidden = !res.some(function (x) { return x.it.ex; });
   $('rech').hidden = etat.vue === 'mes';
   $('liste').hidden = etat.vue === 'carte';
-  $('carte').hidden = etat.vue !== 'carte';
+  $('cartebox').hidden = etat.vue !== 'carte';
+  if (etat.vue !== 'carte') $('cartebox').classList.remove('plein');
   if (etat.vue === 'carte') dessinerCarte(res);
 }
 
