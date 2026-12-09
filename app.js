@@ -29,6 +29,7 @@ var URL_SORTIE = 'https://g-impact.autonomus.fr/sorties/#gi-form';
 
 try { var sv = JSON.parse(localStorage.getItem(LS)); if (sv) { Object.assign(etat, sv); } } catch (e) {}
 if (etat.vue === 'rech') etat.vue = 'liste';
+if (!etat.v) { etat.v = 2; if (etat.f && etat.f.lieux && etat.f.lieux.dist === 'pied') etat.f.lieux.dist = 5; }  // migration : lieux 0-5 km par défaut
 
 function $(id) { return document.getElementById(id); }
 function el(tag, p, kids) {
@@ -404,6 +405,7 @@ function ouvrirFiche(kind, id) {
       it.texte ? el('p', { text: it.texte, style: 'color:var(--texte2)' }) : null,
       it.lien ? el('a', { class: 'lien', text: 'Site web', href: it.lien, target: '_blank', rel: 'noopener', style: 'margin:0 0 4px;color:var(--orange)' }) : null,
       it.src === 'osm' ? el('p', { class: 'small', text: 'Source : © contributeurs OpenStreetMap (ODbL)' }) : null,
+      it.src === 'dt' ? el('p', { class: 'small', text: 'Source : ' + (it.par || 'office de tourisme') + ', via DATAtourisme (Licence Ouverte 2.0)' }) : null,
       el('a', { class: 'btn', text: 'Itinéraire', target: '_blank', rel: 'noopener',
         href: 'https://www.google.com/maps/dir/?api=1&destination=' + it.lat + ',' + it.lng })
     );
