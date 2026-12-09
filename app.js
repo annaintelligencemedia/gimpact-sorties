@@ -401,7 +401,7 @@ if (/iphone|ipad/i.test(navigator.userAgent) && !navigator.standalone && !localS
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js');
 
 var API_SORTIES = 'https://g-impact.autonomus.fr/wp-json/gi/v1/app';
-function json(u) { return fetch(u).then(function (r) { return r.json(); }); }
+function json(u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { return r.json(); }); }
 // les sorties viennent du site (particuliers) ET des offices de tourisme (data/offices.json, mis à jour chaque nuit) ;
 // data/sorties.json sert de secours hors connexion pour les sorties du site
 function chargerSorties() { return json(API_SORTIES).then(function (d) { if (!d.sorties) throw 0; return d; }).catch(function () { return json('data/sorties.json'); }); }
