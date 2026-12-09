@@ -24,6 +24,7 @@ var DATA = { sorties: [], lieux: [], communes: [] };
 var carte = null, couche = null, evInstall = null, limite = 60;
 var QUAND = [['tout', 'Toutes dates'], ['jour', "Aujourd'hui"], ['weekend', 'Ce week-end'], ['semaine', '7 jours']];
 var URL_LIEUX = 'https://g-impact.autonomus.fr/lieux/#gi-form';
+var URL_SORTIE = 'https://g-impact.autonomus.fr/sorties/#gi-form';
 
 try { var sv = JSON.parse(localStorage.getItem(LS)); if (sv) { Object.assign(etat, sv); } } catch (e) {}
 if (etat.vue === 'rech') etat.vue = 'liste';
@@ -182,6 +183,7 @@ function ouvrirMenu() {
     aller('La carte', 'map-2', function () { etat.vue = 'carte'; rafraichir(); }),
     aller('Mes sorties gardées', 'heart', function () { etat.vue = 'mes'; rafraichir(); }),
     aller('Changer de commune', 'home-search', ouvrirCommune),
+    lien('Proposer une sortie', 'circle-plus', URL_SORTIE),
     lien('Proposer un lieu ou une association', 'circle-plus', URL_LIEUX),
     lien('Le site Ğ-impact', 'world', 'https://g-impact.autonomus.fr/')
   ]);
@@ -239,7 +241,7 @@ function dessinerListe() {
     if (!rech && fl.dist !== 'tout') box.append(el('button', { class: 'btn sec plus', text: 'Élargir à 30 km', onclick: function () { fl.dist = 'tout'; rafraichir(); } }));
     if (!rech && fl.types.length) box.append(el('button', { class: 'btn sec plus', text: 'Retirer les filtres de type', onclick: function () { fl.types = []; rafraichir(); } }));
   }
-  if (mode === 'lieux') box.append(el('a', { class: 'ajout', href: URL_LIEUX, target: '_blank', rel: 'noopener' }, [ico('circle-plus'), 'Une association ou un lieu manque ? Proposez-le (relu avant publication)']));
+  box.append(el('a', { class: 'ajout', href: mode === 'lieux' ? URL_LIEUX : URL_SORTIE, target: '_blank', rel: 'noopener' }, [ico('circle-plus'), mode === 'lieux' ? 'Une association ou un lieu manque ? Proposez-le (relu avant publication)' : 'Une sortie manque ? Proposez-la (relue avant publication)']));
   return res;
 }
 

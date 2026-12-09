@@ -83,7 +83,7 @@ def classer(t):
 
 def charger_communes():
     out = []
-    for n, la, lo, dep in json.load(open(os.path.join(ROOT, 'data', 'communes.json'), encoding='utf-8')):
+    for n, la, lo, *_ in json.load(open(os.path.join(ROOT, 'data', 'communes.json'), encoding='utf-8')):
         out.append((n, la, lo))
     return out
 
