@@ -1,0 +1,49 @@
+48 sur 63
+gi-1334 | Marché du mercredi de Piégut-Pluviers | culture | Piégut-Pluviers | 2026-11-12 -> 2027-02-12
+gi-1333 | Marché du dimanche de Panazol | culture | Panazol | 2026-11-12 -> 2027-02-12
+gi-1186 | Marché hebdomadaire de Bosmie l'Aiguille | culture | Bosmie-l'Aiguille | 2026-11-12 -> 2026-12-30
+gi-1185 | Marché de producteurs | culture | Bussière-Galant | 2026-11-12 -> 2026-12-31
+gi-1184 | Marché de Lastours | culture | Rilhac-Lastours | 2026-11-12 -> 2026-12-20
+gi-1183 | Marché du Val de l'Aurence - Limoges | culture | Limoges | 2026-11-12 -> 2027-02-12
+gi-1182 | Marché Landouge - Limoges | culture | Limoges | 2026-11-12 -> 2027-02-12
+gi-1180 | Marché - Isle | culture | Isle | 2026-11-12 -> 2027-02-12
+gi-1177 | Marché hebdomadaire de Javerdat | culture | Javerdat | 2026-11-12 -> 2027-01-30
+gi-1176 | Marché - Veyrac | culture | Veyrac | 2026-11-12 -> 2027-02-12
+gi-1174 | Marché - Couzeix | culture | Couzeix | 2026-11-12 -> 2027-02-12
+gi-1171 | Marché Corgnac - Limoges | culture | Limoges | 2026-11-12 -> 2027-02-12
+gi-1206 | Marché de Cussac | culture | Cussac | 2026-11-12 -> 2026-12-31
+gi-1205 | Marché aux Salles Lavauguyon | culture | Les Salles-Lavauguyon | 2026-11-12 -> 2027-02-12
+gi-1203 | Atelier de dessin et de BD pour les 7 à 14 ans. | art | Champagnac-la-Rivière | 2026-11-12 -> 2026-12-16
+gi-1201 | Marché de Marval | culture | Marval | 2026-11-12 -> 2027-02-12
+gi-1198 | Marché de Saint Mathieu | culture | Saint-Mathieu | 2026-11-12 -> 2027-01-02
+gi-1195 | Marché de Champagnac la Rivière | culture | Champagnac-la-Rivière | 2026-11-12 -> 2026-12-29
+gi-1194 | Atelier tricot et crochet | culture | Rochechouart | 2026-11-12 -> 2026-12-17
+gi-1192 | Marché bi-mensuel - Séreilhac | culture | Séreilhac | 2026-11-12 -> 2026-12-27
+gi-1189 | Marché hebdomadaire du vendredi - Aixe-sur-Vienne | culture | Aixe-sur-Vienne | 2026-11-12 -> 2026-12-25
+gi-1188 | Marché hebdomadaire du samedi - Aixe-sur-Vienne | culture | Aixe-sur-Vienne | 2026-11-12 -> 2026-12-26
+gi-1173 | Marché de Flavignac | culture | Flavignac | 2026-11-12 -> 2026-12-31
+gi-1181 | Marché hebdomadaire d'Oradour-sur-Glane | culture | Oradour-sur-Glane | 2026-11-12 -> 2027-01-31
+gi-1179 | Marché hebdomadaire de Vayres | culture | Vayres | 2026-11-12 -> 2027-01-30
+gi-1178 | Marché hebdomadaire de Saint-Junien | culture | Saint-Junien | 2026-11-12 -> 2027-01-30
+gi-1172 | Marché de Châlus | culture | Châlus | 2026-11-12 -> 2026-12-31
+gi-1209 | Les fréquences libres | culture | Oradour-sur-Vayres | 2026-11-13 -> 2027-01-08
+gi-1406 | Marché de Faux-la-Montagne | culture | Faux-la-Montagne | 2026-11-16 -> 2027-02-13
+gi-1251 | Yoga en famille | culture | Oradour-sur-Vayres | 2026-11-18 -> 2026-12-16
+gi-1255 | Marché à la Ferme Ane et Carotte | culture | Champagnac-la-Rivière | 2026-11-20 -> 2027-02-12
+gi-1441 | Exposition « Sans contrefaçon, anatomie d’un vêtement » (deuxième séquence) | art | Limoges | 2026-11-26 -> 2026-12-31
+gi-1438 | Exposition "Le papier prend vie" | art | Saint-Léonard-de-Noblat | 2026-11-26 -> 2026-12-19
+gi-1442 | Résonances démocratiques | art | Bellac | 2026-11-28 -> 2027-02-26
+gi-1433 | Visite guidée de la papeterie et de l'imprimerie | culture | Saint-Léonard-de-Noblat | 2026-11-28 -> 2026-12-19
+gi-1430 | Exposition photo « La ville invisible » de Guillaume Bonnel | art | Limoges | 2026-11-28 -> 2026-12-20
+gi-1338 | Noël à la Boutique des Créateurs | culture | Oradour-sur-Vayres | 2026-11-30 -> 2026-12-24
+gi-1325 | Boutures faciles Permaculture Syntropie | culture | Bussière-Galant | 2026-12-05 -> 2027-01-10
+gi-1432 | Conférence : théorie de la mode, culture visuelle et identité du XIXe siècle à aujourd’hui | culture | Limoges | 2026-12-11 -> 2026-12-11
+gi-1410 | Hivernale des Millevaches | culture | Meymac | 2026-12-11 -> 2026-12-13
+gi-1444 | Fête de l’hiver à Milhac-de-Nontron | culture | Milhac-de-Nontron | 2026-12-12 -> 2026-12-12
+gi-1358 | Théâtre : Avez-vous embrassé le coq ? | art | Cussac | 2026-12-12 -> 2026-12-12
+gi-1365 | PAH - Focus patrimoine : le viaduc de la Sonnette | culture | Beaulieu-sur-Sonnette | 2026-12-13 -> 2026-12-13
+gi-1429 | Conférence : Shigeru Ban, du minimalisme à l’éclectisme | culture | Limoges | 2026-12-15 -> 2026-12-15
+gi-1404 | Exposition « Arbres joie » | art | Saint-Léonard-de-Noblat | 2026-12-15 -> 2026-12-31
+gi-1366 | Déjeuner philo : le partage | culture | Gorre | 2026-12-16 -> 2026-12-16
+gi-1368 | Spectacle : A tout à l'heure, p'tit coeur | art | Cussac | 2026-12-18 -> 2026-12-18
+gi-1367 | Lecture : Laisser un cadavre qui ne fait pas trop de bruit | art | Saint-Junien | 2026-12-18 -> 2026-12-18

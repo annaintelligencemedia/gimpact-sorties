@@ -1,5 +1,5 @@
 // Service worker : l'app s'ouvre sans réseau. Réseau d'abord, repli sur le cache.
-var V = 'gi-sorties-v17';
+var V = 'gi-sorties-v18';
 var COQUILLE = ['./', 'index.html', 'style.css', 'app.js', 'classer.js', 'manifest.webmanifest', 'lib/leaflet.js', 'lib/leaflet.css',
   'icons/icon-192.png', 'data/communes.json', 'data/sorties.json', 'data/offices.json', 'data/lieux.json'];
 self.addEventListener('install', function (e) {

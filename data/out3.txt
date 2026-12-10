@@ -1,0 +1,14 @@
+<class 'dict'>
+4725
+1.1 km | Église Saint-Sauveur et son clocher tors | Rochechouart | monument | ex=None
+1.2 km | Maison de la Réserve – Espace Météorite Paul Pellas | Rochechouart | artistique | ex=None
+1.2 km | Point de vue sur le château | Rochechouart | nature | ex=None
+1.2 km | Château de Rochechouart | Rochechouart | artistique | ex=None
+1.3 km | Musée d'art contemporain de la Haute-Vienne, château de Rochechouart | Rochechouart | artistique | ex=None
+1.3 km | Château et musée d'art contemporain | Rochechouart | monument | ex=None
+1.3 km | Cimetière de Rochechouart, tonneau de Léonce Chabernaud | Rochechouart | monument | ex=None
+3.3 km | Chêne de Bramefan | Rochechouart | nature | ex=None
+7.2 km | L'île de Chaillac | Chaillac-sur-Vienne | nature | ex=None
+7.7 km | Jardin Fauves | Vayres | nature | ex=None
+7.9 km | Objets d'antan - Maison de Païs | Saint-Auvent | artistique | ex=None
+8.0 km | Point de vue des terrasses de saint Amand | Saint-Junien | nature | ex=None

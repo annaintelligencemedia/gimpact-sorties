@@ -130,6 +130,7 @@ function resultats() {
     if (mode === 'sorties' && x.it.fin < today) return false;
     var t = mode === 'sorties' ? x.it.genre : x.it.type;
     if (f.types.length && f.types.indexOf(t) < 0) return false;
+    if (mode === 'sorties' && f.gratuit && !/gratuit|entr[ée]e libre|participation libre/i.test((x.it.titre || '') + ' ' + (x.it.texte || ''))) return false;
     if (mode === 'sorties' && !mots.length && f.quand && f.quand !== 'tout') { var b = bornes(f.quand); if (x.it.debut > b[1] || x.it.fin < b[0]) return false; }
     if (mots.length) { var tx = texteRecherche(mode, x.it); return mots.every(function (w) { return tx.indexOf(w) >= 0; }); }
     return dansRayon(x.m, f.dist);
@@ -199,6 +200,7 @@ function controles() {
     QUAND.forEach(function (x) {
       q.append(el('button', { class: 'chip mini', 'aria-pressed': String((f.quand || 'tout') === x[0]), onclick: function () { f.quand = x[0]; rafraichir(); } }, [x[1]]));
     });
+    q.append(el('button', { class: 'chip mini', 'aria-pressed': String(!!f.gratuit), title: 'Sorties dont le texte indique « gratuit » ou « entrée libre »', onclick: function () { f.gratuit = !f.gratuit; rafraichir(); } }, ['Gratuit']));
     box.append(q);
   }
   box.append(chips, regle());
