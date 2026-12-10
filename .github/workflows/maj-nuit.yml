@@ -34,7 +34,7 @@ jobs:
       - name: Préparer le site
         run: |
           mkdir _site
-          cp -r index.html app.js style.css sw.js manifest.webmanifest icons lib data _site/
+          cp -r index.html app.js classer.js style.css sw.js manifest.webmanifest icons lib data _site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

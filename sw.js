@@ -1,6 +1,6 @@
 // Service worker : l'app s'ouvre sans réseau. Réseau d'abord, repli sur le cache.
-var V = 'gi-sorties-v16';
-var COQUILLE = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'lib/leaflet.js', 'lib/leaflet.css',
+var V = 'gi-sorties-v17';
+var COQUILLE = ['./', 'index.html', 'style.css', 'app.js', 'classer.js', 'manifest.webmanifest', 'lib/leaflet.js', 'lib/leaflet.css',
   'icons/icon-192.png', 'data/communes.json', 'data/sorties.json', 'data/offices.json', 'data/lieux.json'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(V).then(function (c) { return c.addAll(COQUILLE); }).then(function () { return self.skipWaiting(); }));

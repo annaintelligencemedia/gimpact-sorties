@@ -3,10 +3,10 @@
 
 var LS = 'gi-sorties-etat';
 var TYPES = {
-  sorties: [['art', 'Art', 'palette', '#DB2777'], ['culture', 'Culture', 'book-2', '#7C3AED'], ['nature', 'Nature', 'leaf', '#16A34A'], ['sport', 'Sport', 'run', '#2563EB']],
+  sorties: [['art', 'Arts', 'palette', '#DB2777'], ['culture', 'Événements', 'calendar-event', '#7C3AED'], ['nature', 'Nature', 'leaf', '#16A34A'], ['sport', 'Sport', 'run', '#2563EB']],
   lieux: [['monument', 'Monuments', 'building-castle', '#B45309'], ['tierslieu', 'Tiers-lieux', 'armchair', '#0891B2'],
     ['recyclerie', 'Recycleries', 'recycle', '#65A30D'], ['caritatif', 'Caritatifs', 'heart-handshake', '#DC2626'],
-    ['association', 'Associations', 'users-group', '#7C3AED'], ['artistique', 'Artistiques', 'palette', '#DB2777'], ['nature', 'Nature', 'leaf', '#16A34A']]
+    ['association', 'Associations', 'users-group', '#7C3AED'], ['artistique', 'Arts', 'palette', '#DB2777'], ['nature', 'Nature', 'leaf', '#16A34A']]
 };
 function couleur(mode, code) {
   var t = TYPES[mode].filter(function (x) { return x[0] === code; })[0];
@@ -118,7 +118,8 @@ function bornes(q) {
 // recherche ciblée : sur les sorties OU sur les lieux selon l'onglet ; tous les mots doivent se retrouver ; la distance ne limite plus
 function motsRecherche() { return norm($('q').value.trim()).split(/\s+/).filter(Boolean); }
 function texteRecherche(mode, it) {
-  if (mode === 'sorties') return norm([it.titre, it.commune, it.lieu, it.texte, it.genre].join(' '));
+  if (mode === 'sorties') var g = TYPES.sorties.filter(function (x) { return x[0] === it.genre; })[0];
+    return norm([it.titre, it.commune, it.lieu, it.texte, g ? g[1] : ''].join(' '));
   var ty = TYPES.lieux.filter(function (x) { return x[0] === it.type; })[0];
   return norm([it.nom, it.commune, it.texte, ty ? ty[1] : ''].join(' '));
 }
@@ -538,7 +539,9 @@ function chargerOffices() {
 Promise.all([chargerSorties(), chargerOffices(), json('data/lieux.json'), json('data/communes.json'), json('data/partenaires.json').catch(function () { return { partenaires: [] }; })]).then(function (r) {
   var vus = {};
   DATA.sorties = r[0].sorties.concat(r[1]).filter(function (s) { if (vus[s.id]) return false; vus[s.id] = 1; return true; });
-  DATA.lieux = r[2].lieux; DATA.communes = r[3]; DATA.partenaires = (r[4] && r[4].partenaires) || [];
+  DATA.sorties.forEach(function (x) { x.genre = GI_CLASSER.sortie(x); });  // une seule règle de classement pour toutes les sources
+  DATA.lieux = r[2].lieux; DATA.lieux.forEach(function (x) { x.type = GI_CLASSER.lieu(x); });
+  DATA.communes = r[3]; DATA.partenaires = (r[4] && r[4].partenaires) || [];
   appliquerLien();
     rafraichir();
 }).catch(function () {
