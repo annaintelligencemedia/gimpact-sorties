@@ -1,7 +1,7 @@
 /* G-impact Sorties : design doux (soft UI). Boutons arrondis, reflets, ombres dessous. Ancienne version sombre : style.css.bak-2026-12-08-sombre */
 :root{
   --fond:#F9EEE8;--fond2:#F6E4E6;--surface:#FFF9F5;--creux:#EFE0D7;
-  --texte:#3A3347;--texte2:#7B7385;--ligne:rgba(150,100,80,.14);
+  --texte:#3A3347;--texte2:#675F72;--ligne:rgba(150,100,80,.14);
   --orange:#FF7420;--orange2:#FFA46A;--orange-txt:#C2410C;--sur-orange:#3B1D0B;
   --ombre:rgba(150,100,80,.34);
   /* bouton en relief (reflet en haut, ombre dessous) */
@@ -131,3 +131,5 @@ body[data-vue=carte] .liste{overflow:visible;flex:none}
 
 .badge{display:inline-block;margin:2px 0;padding:1px 9px;border-radius:999px;font-size:11px;font-weight:600;background:var(--orange);color:var(--sur-orange)}
 .une{margin:0;padding:10px 18px 4px;font-size:12px;font-weight:600;color:var(--orange-txt)}
+
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}

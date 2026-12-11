@@ -697,6 +697,12 @@ def main():
     out = convertir(events, now)
     aujourdhui = now.astimezone(PARIS).date().isoformat()
     out = [x for x in out if x["fin"] >= aujourdhui]  # sorties dépassées : retirées du fichier
+    vus, uniques = set(), []  # même titre, mêmes dates, même commune venant de deux sources : on garde la première (nos connecteurs passent avant DATAtourisme)
+    for x in out:
+        k = (re.sub(r"\W+", "", x["titre"].lower()), x["debut"], x["fin"], re.sub(r"\W+", "", (x.get("commune") or "").lower()))
+        if k not in vus:
+            vus.add(k); uniques.append(x)
+    out = uniques
     meta = {"maj": now.astimezone(PARIS).isoformat(timespec="minutes"), "source": "offices de tourisme", "nb": len(out)}
     json.dump({"meta": meta, "sorties": out}, open(os.path.join(ROOT, "data", "offices.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     from collections import Counter

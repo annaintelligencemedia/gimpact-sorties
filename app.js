@@ -528,15 +528,11 @@ function json(u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { re
 // les sorties viennent du site (particuliers) ET des offices de tourisme (data/offices.json, mis à jour chaque nuit) ;
 // data/sorties.json sert de secours hors connexion pour les sorties du site
 function chargerSorties() { return json(API_SORTIES).then(function (d) { if (!d.sorties) throw 0; return d; }).catch(function () { return json('data/sorties.json'); }); }
-// mise à jour de nuit : GitHub (workflow maj-nuit.yml) publie offices.json ; l'app prend le plus récent entre cette copie et celle de l'hébergement
+// mise à jour de nuit : GitHub (workflow maj-nuit.yml) publie offices.json ; l'app lit cette copie en premier ; celle de l'hébergement ne sert que de secours
 var URL_OFFICES = 'https://annaintelligencemedia.github.io/gimpact-sorties/data/offices.json';  // publié chaque nuit par le workflow GitHub maj-nuit.yml
 function chargerOffices() {
   var lire = function (u) { return json(u).then(function (d) { return d && d.sorties ? d : null; }).catch(function () { return null; }); };
-  return Promise.all([lire('data/offices.json'), URL_OFFICES ? lire(URL_OFFICES) : null]).then(function (r) {
-    var a = r[0], b = r[1], d = a;
-    if (b && (!a || ((b.meta || {}).maj || '') > ((a.meta || {}).maj || ''))) d = b;
-    return d ? d.sorties : [];
-  });
+  return lire(URL_OFFICES).then(function (d) { return d || lire('data/offices.json'); }).then(function (d) { return d ? d.sorties : []; });
 }
 Promise.all([chargerSorties(), chargerOffices(), json('data/lieux.json'), json('data/communes.json'), json('data/partenaires.json').catch(function () { return { partenaires: [] }; })]).then(function (r) {
   var vus = {};

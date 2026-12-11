@@ -3,8 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Ğ-impact Sorties</title>
-<meta name="description" content="Les sorties et les lieux autour de chez vous, à pied ou en voiture.">
+<title>Sorties autour de chez soi en Nouvelle-Aquitaine | Ğ-impact Sorties</title>
+<meta name="description" content="Agenda gratuit des sorties et des lieux autour de chez vous en Nouvelle-Aquitaine : marchés, concerts, expositions, nature, sport. À pied ou en voiture, avec carte.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://g-impact.autonomus.fr/app/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Ğ-impact">
+<meta property="og:title" content="Sorties autour de chez soi en Nouvelle-Aquitaine">
+<meta property="og:description" content="Marchés, concerts, expositions, nature, sport : l'agenda gratuit des sorties près de chez vous, avec carte.">
+<meta property="og:url" content="https://g-impact.autonomus.fr/app/">
+<meta property="og:image" content="https://g-impact.autonomus.fr/app/icons/icon-512.png">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Ğ-impact Sorties","url":"https://g-impact.autonomus.fr/app/","applicationCategory":"LifestyleApplication","operatingSystem":"Tous (navigateur web, installable)","inLanguage":"fr","description":"Agenda gratuit des sorties et des lieux autour de chez soi en Nouvelle-Aquitaine : marchés, concerts, expositions, nature, sport.","areaServed":{"@type":"AdministrativeArea","name":"Nouvelle-Aquitaine"},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"publisher":{"@type":"Organization","name":"Ğ-impact","url":"https://g-impact.autonomus.fr/"}}</script>
 <meta name="theme-color" content="#FBEDE6">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -12,13 +23,14 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Ğ-impact">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
-<link rel="stylesheet" href="lib/leaflet.css?v=26">
-<link rel="stylesheet" href="style.css?v=26">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css" integrity="sha384-hs5SINUk7GPohxRis+rS7grpSWEbtOIJ3sRoseBKg3CDPIKpG55RfSenbvA6ALOt" crossorigin="anonymous">
+<link rel="stylesheet" href="lib/leaflet.css?v=27">
+<link rel="stylesheet" href="style.css?v=27">
 </head>
 <body>
 <div id="app">
   <header class="top">
+    <h1 class="sr">Sorties et lieux autour de chez vous en Nouvelle-Aquitaine</h1>
     <button class="commune" id="btn-commune" aria-label="Changer de commune">
       <span class="small">Autour de</span>
       <span class="nom" id="commune-nom">…</span>
@@ -38,7 +50,7 @@
     <p class="exemple" id="exemple" hidden>Les lieux marqués « exemple » sont fictifs.</p>
     <div class="rech" id="rech" hidden><input class="champ" id="q" type="search" placeholder="Rechercher une sortie…" autocomplete="off" aria-label="Rechercher"></div>
     <h2 class="compteur" id="compteur" role="status" aria-live="polite"></h2>
-    <div id="liste" class="liste"><p class="vide">Chargement des sorties…</p></div>
+    <div id="liste" class="liste"><p class="vide">Chargement des sorties…</p><noscript><p class="vide">Ğ-impact Sorties est l'agenda gratuit des marchés, concerts, expositions, sorties nature et sportives autour de chez vous en Nouvelle-Aquitaine. Activez JavaScript pour afficher la liste et la carte, ou consultez les sorties sur <a href="https://g-impact.autonomus.fr/sorties/">g-impact.autonomus.fr/sorties</a>.</p></noscript></div>
     <div id="cartebox" class="cartebox" hidden><div id="carte" class="carte"></div><div id="legende" class="legende-bas"></div></div>
   </main>
 
@@ -53,8 +65,8 @@
 <dialog id="dlg-commune" class="sheet"></dialog>
 <dialog id="dlg-fiche" class="sheet"></dialog>
 
-<script src="lib/leaflet.js?v=26"></script>
-<script src="classer.js?v=26"></script>
-<script src="app.js?v=26"></script>
+<script src="lib/leaflet.js?v=27"></script>
+<script src="classer.js?v=27"></script>
+<script src="app.js?v=27"></script>
 </body>
 </html>
