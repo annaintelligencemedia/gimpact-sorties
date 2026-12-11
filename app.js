@@ -478,7 +478,7 @@ function rafraichir(keep) {
     $('liste').prepend(el('p', { class: 'une', text: 'À la une : ' + pa.nom + ' (partenaire)' }));
   $('exemple').hidden = !res.some(function (x) { return x.it.ex; });
   $('rech').hidden = etat.vue === 'mes';
-  $('liste').hidden = false;
+  $('liste').hidden = etat.vue === 'carte';
   $('cartebox').hidden = etat.vue !== 'carte';
   if (etat.vue !== 'carte') $('cartebox').classList.remove('plein');
   if (etat.vue === 'carte') dessinerCarte(res);

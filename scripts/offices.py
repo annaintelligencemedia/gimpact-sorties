@@ -695,6 +695,8 @@ def main():
     if len(events) < 300:  # garde-fou : si trop de sources tombent, on ne remplace pas les données
         sys.exit(f"Seulement {len(events)} sorties : données non écrites")
     out = convertir(events, now)
+    aujourdhui = now.astimezone(PARIS).date().isoformat()
+    out = [x for x in out if x["fin"] >= aujourdhui]  # sorties dépassées : retirées du fichier
     meta = {"maj": now.astimezone(PARIS).isoformat(timespec="minutes"), "source": "offices de tourisme", "nb": len(out)}
     json.dump({"meta": meta, "sorties": out}, open(os.path.join(ROOT, "data", "offices.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     from collections import Counter
