@@ -637,6 +637,66 @@ def source_datatourisme(now, limite):
     return recs
 
 
+# ---------- Source 10 : Office de tourisme de Bordeaux Métropole (site Drupal, une fiche par sortie avec schema.org Event + coordonnées) ----------
+BX = "https://www.bordeaux-tourisme.com"
+
+
+def source_bordeaux(now, limite):
+    from concurrent.futures import ThreadPoolExecutor
+    h = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130 Safari/537.36"}
+
+    def page(u):
+        with urllib.request.urlopen(urllib.request.Request(u, headers=h), timeout=60) as r:
+            return r.read().decode("utf-8", "replace")
+
+    slugs = []
+    for p in range(0, 30):  # l'agenda complet est paginé par 60 ; on s'arrête à la première page vide
+        s = page(f"{BX}/agenda?page={p}")
+        neuf = [x for x in dict.fromkeys(re.findall(r'href="/agenda/([a-z0-9-]+)"', s)) if x not in slugs]
+        if not neuf:
+            break
+        slugs += neuf
+
+    def fiche(slug):
+        try:
+            s = page(f"{BX}/agenda/{slug}")
+        except Exception:
+            return None
+        ev = None
+        for m in re.finditer(r'application/ld\+json[^>]*>(.*?)</script>', s, re.S):
+            try:
+                j = json.loads(m.group(1))
+            except ValueError:
+                continue
+            if isinstance(j, dict) and j.get("@type") == "Event":
+                ev = j
+        la = re.search(r'data-lat="(-?[\d.]+)"\s*data-lng="(-?[\d.]+)"', s)
+        if not ev or not ev.get("startDate") or not la:
+            return None
+        b = dt.datetime.fromisoformat(ev["startDate"]).astimezone(PARIS)
+        e = dt.datetime.fromisoformat(ev.get("endDate") or ev["startDate"]).astimezone(PARIS)
+        if e < now or b > limite:
+            return None
+        heure = (b.hour, b.minute) != (0, 0) and (e - b) < dt.timedelta(days=1)
+        if not heure:
+            e = e.replace(hour=23, minute=59)
+        b = max(b, now.astimezone(PARIS).replace(hour=0, minute=0, second=0, microsecond=0)) if not heure else b
+        loc = ev.get("location") or {}
+        adr = loc.get("address") or {}
+        img = ev.get("image") or []
+        return {
+            "cle": "bx" + slug[:40], "titre": propre(ev.get("name")), "court": propre(ev.get("description")), "long": "", "mots": "",
+            "dates": [(b, e, heure)], "lieu": propre(loc.get("name")) if loc.get("name") != ev.get("name") else "",
+            "adresse": propre(adr.get("streetAddress")), "commune": propre(adr.get("addressLocality")) or "Bordeaux",
+            "lat": float(la.group(1)), "lng": float(la.group(2)), "tarif": "", "image": img[0] if isinstance(img, list) and img else "",
+            "lien": f"{BX}/agenda/{slug}", "site_lieu": "", "tel_lieu": "", "source": "Office de tourisme de Bordeaux Métropole",
+            "lieu_id": "", "lieu_texte": "",
+        }
+
+    with ThreadPoolExecutor(max_workers=4) as ex:  # 4 à la fois : on reste poli avec leur serveur
+        return [r for r in ex.map(fiche, slugs) if r and r["titre"]]
+
+
 def COMMUNES_NOMS():
     return [c[0] for c in json.load(open(os.path.join(ROOT, "data", "communes.json"), encoding="utf-8"))]
 
@@ -650,6 +710,7 @@ SOURCES = [
     ("Rochefort Océan", lambda now, lim: source_woody(items_woody_html("https://www.rochefort-ocean.com/organiser/agenda/agenda-complet"), "Rochefort Océan", now, lim)),
     ("La Rochelle", lambda now, lim: source_larochelle(now, lim)),
     ("Royan Atlantique", lambda now, lim: source_wpetourisme("https://www.royanatlantique.fr", 10854, "Royan Atlantique", now, lim)),
+    ("Bordeaux Métropole", lambda now, lim: source_bordeaux(now, lim)),
     ("DATAtourisme", lambda now, lim: source_datatourisme(now, lim)),  # en dernier : nos connecteurs ont la priorité en cas de doublon
 ]
 
