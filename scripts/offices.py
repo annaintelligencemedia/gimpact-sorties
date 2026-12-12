@@ -530,7 +530,12 @@ def fiche_oleron(url, jour, mois, now, limite):
 def source_oleron(now, limite):
     cartes, vus, page = [], set(), 0
     while page < 40:
-        h = req_texte(f"{OLE}/agenda-des-manifestations" + (f"?page={page}" if page else ""))
+        try:
+            h = req_texte(f"{OLE}/agenda-des-manifestations" + (f"?page={page}" if page else ""))
+        except urllib.error.HTTPError as ex:
+            if ex.code == 404 and page:  # le site répond 404 après la dernière page (avant : page vide)
+                break
+            raise
         nouveaux = 0
         for m in re.finditer(r'data-id="(\d+)"[^>]*data-url="([^"]+)".*?<div class="day">(\d+)</div><div>(\d+)</div>', h, re.S):
             if m.group(1) in vus:
